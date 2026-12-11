@@ -110,7 +110,7 @@ project, configures it, builds the scene and writes:
 Assets/BunnyDash/
   Scripts/
     BunnyDashGame.cs      game flow: menu, run, crash, game over, shop, scoring
-    Core/                 materials, shapes, power-ups, outfits, save data, camera, mood lighting, particles, demo AI
+    Core/                 materials, shapes, power-ups, outfits, save data, camera, mood lighting, particles, demo autopilot
     Player/               Pip's model and animation, lane runner movement
     World/                themes, prop builders, track generator, track items
     UI/                   uGUI helpers and all screens
