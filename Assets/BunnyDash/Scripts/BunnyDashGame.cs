@@ -278,7 +278,7 @@ namespace BunnyDash
                     if (BunnyInput.Confirm) StartRun();
                     else if (BunnyInput.Shop) OpenShop();
 #if !UNITY_EDITOR
-                    else if (BunnyInput.Quit || BunnyInput.Back) QuitGame();
+                    else if (BunnyInput.Quit) QuitGame();
 #endif
                     break;
                 case State.Shop:

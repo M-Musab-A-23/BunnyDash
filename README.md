@@ -36,7 +36,7 @@ best distance and carrot wallet are saved between sessions.
 | Sound on / off | M | |
 | Fullscreen / windowed | F or F11 | |
 | Demo mode (Pip plays automatically) | F2 | |
-| Quit (title screen) | Q or Esc | Quit button |
+| Quit (title screen) | Q | Quit button |
 
 ## Features
 
