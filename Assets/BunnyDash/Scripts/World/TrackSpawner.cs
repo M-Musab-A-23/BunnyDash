@@ -83,6 +83,11 @@ namespace BunnyDash
                             tr.position = p;
                             tr.Rotate(it.flingSpin * dt, Space.World);
                         }
+                        else if (it.obstacle == ObstacleKind.High && p.z + it.halfZ < playerZ - 0.8f)
+                        {
+                            // once the bunny is under and past it, hide it so it never fills the chase camera
+                            it.gameObject.SetActive(false);
+                        }
                         else if (it.obstacle == ObstacleKind.Cart)
                         {
                             if (!it.rolling && p.z - playerZ < activate) it.rolling = true;
