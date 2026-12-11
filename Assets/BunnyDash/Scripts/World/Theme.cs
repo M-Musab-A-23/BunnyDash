@@ -56,9 +56,9 @@ namespace BunnyDash
             return new Theme
             {
                 name = "Maple Hollow", tagline = "Fallen logs and rolling barrels", scenery = Scenery.Autumn,
-                skyTop = C("#f29a5e"), skyHorizon = C("#ffd9b0"), fog = C("#f3cfa6"),
+                skyTop = C("#6f9fd8"), skyHorizon = C("#ffd9b0"), fog = C("#f3cfa6"),
                 ground = C("#b8783f"), groundDark = C("#a3683a"), track = C("#7d5c3e"), trackStripe = C("#6e5036"), curb = C("#523a28"), laneLine = C("#a58262"),
-                sun = C("#ffd1a1"), ambient = C("#d6a989"), sunIntensity = 1.2f, sunPitch = 32f, sunYaw = -60f,
+                sun = C("#ffd1a1"), ambient = C("#d6a989"), sunIntensity = 1.25f, sunPitch = 16f, sunYaw = -20f,
                 fogStart = 40f, fogEnd = 150f, skyExposure = 1.1f,
                 foliage = new[] { C("#e0662a"), C("#f0a020"), C("#c8401f"), C("#e8852e") },
                 trunk = C("#5e3b22"), accent = C("#e84a3a"), accent2 = C("#fff3e0"), rock = C("#8d8478"),
