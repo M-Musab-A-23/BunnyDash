@@ -11,6 +11,7 @@ namespace BunnyDash
         public const int Rate = 22050;
 
         public AudioClip Jump, DoubleJump, Land, Carrot, Gold, Hit, Milestone, Start, GameOver, Music;
+        public AudioClip PowerUp, PowerDown, ShieldPop, Slide, Swish, Bump, Buy, Denied;
 
         uint noiseState = 22222u;
 
@@ -26,11 +27,19 @@ namespace BunnyDash
             GameOver = Notes("GameOver", new[] { 784f, 659f, 523f, 392f }, new[] { 0.13f, 0.13f, 0.13f, 0.4f }, -1f, 0.34f);
             Hit = MakeHit();
             Music = MakeMusic();
+            PowerUp = Notes("PowerUp", new[] { 523f, 784f, 659f, 1047f, 1319f }, new[] { 0.05f, 0.05f, 0.05f, 0.05f, 0.18f }, 0.25f, 0.24f);
+            PowerDown = Notes("PowerDown", new[] { 880f, 659f, 523f }, new[] { 0.06f, 0.06f, 0.14f }, -1f, 0.3f);
+            ShieldPop = Make("ShieldPop", 0.3f, ShieldSample);
+            Slide = Make("Slide", 0.22f, SlideSample);
+            Swish = Make("Swish", 0.09f, SwishSample);
+            Bump = Make("Bump", 0.14f, BumpSample);
+            Buy = Notes("Buy", new[] { 784f, 1047f, 1568f }, new[] { 0.05f, 0.05f, 0.16f }, 0.5f, 0.24f);
+            Denied = Notes("Denied", new[] { 220f, 196f }, new[] { 0.08f, 0.16f }, 0.5f, 0.22f);
         }
 
         public void Dispose()
         {
-            AudioClip[] all = { Jump, DoubleJump, Land, Carrot, Gold, Hit, Milestone, Start, GameOver, Music };
+            AudioClip[] all = { Jump, DoubleJump, Land, Carrot, Gold, Hit, Milestone, Start, GameOver, Music, PowerUp, PowerDown, ShieldPop, Slide, Swish, Bump, Buy, Denied };
             foreach (var c in all) if (c != null) Object.Destroy(c);
         }
 
@@ -97,6 +106,38 @@ namespace BunnyDash
         {
             lp += (Noise() - lp) * 0.18f;
             return lp * Mathf.Pow(1f - t / d, 2f) * 0.55f;
+        }
+
+        float ShieldSample(float t, float d, ref float phase)
+        {
+            // bubbly pop: fast falling sine-ish triangle plus a puff of noise
+            float k = t / d;
+            phase += Mathf.Lerp(900f, 180f, Mathf.Sqrt(k)) / Rate;
+            return (Triangle(phase) * 0.6f + Noise() * 0.25f * (1f - k)) * Mathf.Pow(1f - k, 1.5f) * 0.45f;
+        }
+
+        float slideLp;
+        float SlideSample(float t, float d, ref float phase)
+        {
+            float k = t / d;
+            slideLp += (Noise() - slideLp) * Mathf.Lerp(0.5f, 0.08f, k);
+            return slideLp * Mathf.Sin(Mathf.PI * k) * 0.5f;
+        }
+
+        float swishLp;
+        float SwishSample(float t, float d, ref float phase)
+        {
+            float k = t / d;
+            float x = Noise();
+            swishLp += (x - swishLp) * 0.35f;
+            return (x - swishLp) * Mathf.Sin(Mathf.PI * k) * 0.22f;
+        }
+
+        float BumpSample(float t, float d, ref float phase)
+        {
+            float k = t / d;
+            phase += Mathf.Lerp(160f, 70f, k) / Rate;
+            return Square(phase, 0.5f) * Mathf.Pow(1f - k, 2f) * 0.35f;
         }
 
         /// <summary>A short arpeggio. duty &lt; 0 means triangle wave.</summary>
