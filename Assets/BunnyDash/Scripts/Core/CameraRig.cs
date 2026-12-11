@@ -37,8 +37,11 @@ namespace BunnyDash
             Vector3 menuPos = bunny + new Vector3(0.9f + Mathf.Sin(time * 0.35f) * 0.4f, 1.25f, 4.3f);
             Vector3 menuLook = bunny + new Vector3(1.45f, 0.8f, 0f);
 
+            // swing up and around the bunny instead of passing through it
             Vector3 pos = Vector3.Lerp(menuPos, runPos, b);
-            Vector3 look = Vector3.Lerp(menuLook, runLook, b);
+            float arc = Mathf.Sin(b * Mathf.PI);
+            pos += new Vector3(arc * 4.5f, arc * 2.5f, 0f);
+            Vector3 look = Vector3.Lerp(menuLook, runLook, Mathf.Sqrt(b));
 
             shake = Mathf.MoveTowards(shake, 0f, dt * 2.2f);
             if (shake > 0f)
