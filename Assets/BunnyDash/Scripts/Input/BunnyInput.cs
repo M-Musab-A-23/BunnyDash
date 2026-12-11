@@ -1,60 +1,109 @@
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
+#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
 using UnityEngine.InputSystem;
 #endif
 
 namespace BunnyDash
 {
     /// <summary>
-    /// Keyboard / mouse / touch input for Bunny Dash. Uses the new Input System when it is enabled in
-    /// Player Settings, otherwise the classic Input Manager, so the game works with either setting.
+    /// Keyboard, mouse and touch input for Bunny Dash. Call <see cref="Tick"/> once per frame, then read the flags.
+    /// Works with both the classic Input Manager and the new Input System.
+    /// Swipes (mouse drag or finger) map to lanes, jump and slide; a short tap is a jump.
     /// </summary>
     public static class BunnyInput
     {
-#if ENABLE_INPUT_SYSTEM
-        static bool Down(Key k) { var kb = Keyboard.current; return kb != null && kb[k].wasPressedThisFrame; }
-        static bool Held(Key k) { var kb = Keyboard.current; return kb != null && kb[k].isPressed; }
+        public static bool Left, Right, Jump, Slide, Tap;
+        public static bool Pause, Confirm, Restart, Back, Mute, Fullscreen, Demo, Quit, Shop;
 
-        static bool PointerDown()
+        static bool pointerWasDown, swiped;
+        static Vector2 pointerStart;
+
+        public static void Tick()
         {
-            var m = Mouse.current;
-            if (m != null && m.leftButton.wasPressedThisFrame) return true;
-            var t = Touchscreen.current;
-            return t != null && t.primaryTouch.press.wasPressedThisFrame;
+            Left = Down(KeyCode.LeftArrow) || Down(KeyCode.A);
+            Right = Down(KeyCode.RightArrow) || Down(KeyCode.D);
+            Jump = Down(KeyCode.UpArrow) || Down(KeyCode.W) || Down(KeyCode.Space);
+            Slide = Down(KeyCode.DownArrow) || Down(KeyCode.S) || Down(KeyCode.LeftShift);
+            Pause = Down(KeyCode.Escape) || Down(KeyCode.P);
+            Confirm = Down(KeyCode.Space) || Down(KeyCode.Return) || Down(KeyCode.KeypadEnter);
+            Restart = Down(KeyCode.R);
+            Back = Down(KeyCode.Escape);
+            Mute = Down(KeyCode.M);
+            Fullscreen = Down(KeyCode.F11) || Down(KeyCode.F);
+            Demo = Down(KeyCode.F2);
+            Quit = Down(KeyCode.Q);
+            Shop = Down(KeyCode.C);
+
+            // swipe / tap
+            Tap = false;
+            bool down = PointerHeld();
+            Vector2 pos = PointerPosition();
+            if (down && !pointerWasDown) { pointerStart = pos; swiped = false; }
+            if (down && !swiped)
+            {
+                Vector2 d = pos - pointerStart;
+                if (d.magnitude > Screen.height * 0.06f)
+                {
+                    swiped = true;
+                    if (Mathf.Abs(d.x) > Mathf.Abs(d.y)) { if (d.x > 0) Right = true; else Left = true; }
+                    else { if (d.y > 0) Jump = true; else Slide = true; }
+                }
+            }
+            if (!down && pointerWasDown && !swiped) Tap = true;
+            pointerWasDown = down;
+        }
+
+#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
+        static bool Down(KeyCode code)
+        {
+            var kb = Keyboard.current;
+            if (kb == null) return false;
+            switch (code)
+            {
+                case KeyCode.LeftArrow: return kb.leftArrowKey.wasPressedThisFrame;
+                case KeyCode.RightArrow: return kb.rightArrowKey.wasPressedThisFrame;
+                case KeyCode.UpArrow: return kb.upArrowKey.wasPressedThisFrame;
+                case KeyCode.DownArrow: return kb.downArrowKey.wasPressedThisFrame;
+                case KeyCode.A: return kb.aKey.wasPressedThisFrame;
+                case KeyCode.D: return kb.dKey.wasPressedThisFrame;
+                case KeyCode.W: return kb.wKey.wasPressedThisFrame;
+                case KeyCode.S: return kb.sKey.wasPressedThisFrame;
+                case KeyCode.C: return kb.cKey.wasPressedThisFrame;
+                case KeyCode.Space: return kb.spaceKey.wasPressedThisFrame;
+                case KeyCode.LeftShift: return kb.leftShiftKey.wasPressedThisFrame;
+                case KeyCode.Escape: return kb.escapeKey.wasPressedThisFrame;
+                case KeyCode.P: return kb.pKey.wasPressedThisFrame;
+                case KeyCode.Return: return kb.enterKey.wasPressedThisFrame;
+                case KeyCode.KeypadEnter: return kb.numpadEnterKey.wasPressedThisFrame;
+                case KeyCode.R: return kb.rKey.wasPressedThisFrame;
+                case KeyCode.M: return kb.mKey.wasPressedThisFrame;
+                case KeyCode.F: return kb.fKey.wasPressedThisFrame;
+                case KeyCode.F11: return kb.f11Key.wasPressedThisFrame;
+                case KeyCode.F2: return kb.f2Key.wasPressedThisFrame;
+                case KeyCode.Q: return kb.qKey.wasPressedThisFrame;
+            }
+            return false;
         }
 
         static bool PointerHeld()
         {
-            var m = Mouse.current;
-            if (m != null && m.leftButton.isPressed) return true;
             var t = Touchscreen.current;
-            return t != null && t.primaryTouch.press.isPressed;
+            if (t != null && t.primaryTouch.press.isPressed) return true;
+            var m = Mouse.current;
+            return m != null && m.leftButton.isPressed;
         }
 
-        public static bool JumpPressed { get { return Down(Key.Space) || Down(Key.UpArrow) || Down(Key.W) || PointerDown(); } }
-        public static bool JumpHeld { get { return Held(Key.Space) || Held(Key.UpArrow) || Held(Key.W) || PointerHeld(); } }
-        public static bool DiveHeld { get { return Held(Key.DownArrow) || Held(Key.S); } }
-        public static bool PausePressed { get { return Down(Key.P) || Down(Key.Escape); } }
-        public static bool MutePressed { get { return Down(Key.M); } }
-        public static bool QuitPressed { get { return Down(Key.Q); } }
-        public static bool FullscreenPressed { get { return Down(Key.F11) || Down(Key.F); } }
-        public static bool FpsPressed { get { return Down(Key.F3); } }
-        public static bool DemoPressed { get { return Down(Key.F2); } }
-        public static bool ConfirmPressed { get { return Down(Key.Space) || Down(Key.Enter) || Down(Key.NumpadEnter) || Down(Key.UpArrow) || Down(Key.W) || PointerDown(); } }
+        static Vector2 PointerPosition()
+        {
+            var t = Touchscreen.current;
+            if (t != null && t.primaryTouch.press.isPressed) return t.primaryTouch.position.ReadValue();
+            var m = Mouse.current;
+            return m != null ? m.position.ReadValue() : Vector2.zero;
+        }
 #else
-        static bool PointerDown() { return Input.GetMouseButtonDown(0); }
+        static bool Down(KeyCode code) { return Input.GetKeyDown(code); }
         static bool PointerHeld() { return Input.GetMouseButton(0); }
-
-        public static bool JumpPressed { get { return Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W) || PointerDown(); } }
-        public static bool JumpHeld { get { return Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W) || PointerHeld(); } }
-        public static bool DiveHeld { get { return Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S); } }
-        public static bool PausePressed { get { return Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.Escape); } }
-        public static bool MutePressed { get { return Input.GetKeyDown(KeyCode.M); } }
-        public static bool QuitPressed { get { return Input.GetKeyDown(KeyCode.Q); } }
-        public static bool FullscreenPressed { get { return Input.GetKeyDown(KeyCode.F11) || Input.GetKeyDown(KeyCode.F); } }
-        public static bool FpsPressed { get { return Input.GetKeyDown(KeyCode.F3); } }
-        public static bool DemoPressed { get { return Input.GetKeyDown(KeyCode.F2); } }
-        public static bool ConfirmPressed { get { return Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W) || PointerDown(); } }
+        static Vector2 PointerPosition() { return Input.mousePosition; }
 #endif
     }
 }
