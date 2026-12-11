@@ -46,11 +46,11 @@ namespace BunnyDash
         string crashReason;
         bool newBest;
 
-        // command line: -autoplay, -capture <folder>, -captureEvery <s>, -quitAfter <s>
+        // command line: -autoplay, -shop, -capture <folder>, -captureEvery <s>, -quitAfter <s>
         string captureDir;
         float captureEvery = 3f, captureTimer, quitAfter = -1f, lifeTime;
         int captureCount;
-        bool autoplayArg;
+        bool autoplayArg, shopArg;
 
         // ================================================================== lifecycle
         void Awake()
@@ -115,6 +115,7 @@ namespace BunnyDash
             EnterMenu();
             music.Play();
             if (autoplayArg) { demoMode = true; StartRun(); }
+            else if (shopArg) OpenShop();
         }
 
         void OnDestroy()
@@ -138,6 +139,7 @@ namespace BunnyDash
                 string a = args[i].ToLowerInvariant();
                 string next = i + 1 < args.Length ? args[i + 1] : null;
                 if (a == "-autoplay") autoplayArg = true;
+                else if (a == "-shop") shopArg = true;
                 else if (a == "-capture" && next != null) { captureDir = next; i++; }
                 else if (a == "-captureevery" && next != null) { float.TryParse(next, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out captureEvery); i++; }
                 else if (a == "-quitafter" && next != null) { float.TryParse(next, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out quitAfter); i++; }

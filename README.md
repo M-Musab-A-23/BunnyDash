@@ -99,6 +99,7 @@ project, configures it, builds the scene and writes:
 | Option | Effect |
 |---|---|
 | `-autoplay` | Start a run straight away in demo mode and restart automatically after each crash |
+| `-shop` | Open the Carrot Patch shop on start |
 | `-capture <folder>` | Save a screenshot into the folder every few seconds |
 | `-captureEvery <seconds>` | Screenshot interval (default 3) |
 | `-quitAfter <seconds>` | Quit after this many seconds |
