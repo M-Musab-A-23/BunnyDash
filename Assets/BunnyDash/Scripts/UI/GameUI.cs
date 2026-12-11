@@ -52,7 +52,6 @@ namespace BunnyDash
             // ------------------------------------------------------------ title menu
             menu = UIKit.Fill(root, "Menu").gameObject;
             var mt = menu.transform;
-            UIKit.Box(mt, "Shade", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(980f, 1400f), new Color(0.12f, 0.07f, 0.2f, 0.35f), UIKit.Circle);
             UIKit.Label(mt, "BUNNY", 150, UIKit.Cream, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(120f, -170f), new Vector2(800f, 160f));
             UIKit.Label(mt, "DASH", 150, UIKit.CarrotOrange, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(150f, -310f), new Vector2(800f, 160f));
             UIKit.Label(mt, "Hop, slide and dodge through four wild worlds", 32, UIKit.Cream, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(126f, -420f), new Vector2(900f, 50f));
