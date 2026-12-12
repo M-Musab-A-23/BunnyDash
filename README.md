@@ -76,3 +76,29 @@ Spend carrots in the **Carrot Patch** shop:
 
 Your score is the distance you run plus carrot points. Leaving a run early (restart, main menu or closing the game)
 still keeps its carrots and score.
+
+## Controls
+
+| Action | Keyboard | Mouse / touch |
+|---|---|---|
+| Switch lane | Left / Right arrows, A / D | Swipe left / right |
+| Jump | Up arrow, W, Space | Swipe up or tap |
+| Slide (in the air: dive, then slide) | Down arrow, S, Left Shift | Swipe down |
+| Pause / resume | Esc or P | Pause menu buttons |
+| Restart (paused or game over) | R, or Space on the game-over screen | Buttons |
+| Carrot Patch shop (menu or game over) | C | Shop button |
+| Back to the menu | Esc (game over, shop), Q (paused) | Buttons |
+| Sound on / off | M | |
+| Fullscreen / windowed | F or F11 | |
+| Settings (title screen or paused) | O | Settings button |
+| Demo mode (Pip plays automatically) | F2 | |
+| Quit (title screen) | Q twice | Quit button |
+
+**Gamepad** (Xbox layout): left stick to switch lane, jump and slide, A to jump or confirm, B to slide or go back,
+X to restart, Y for the shop, Start to pause.
+
+
+![Settings](docs/screenshots/settings.jpg)
+
+Settings has separate music and sound volumes and a fullscreen toggle. Resuming from pause counts down 3, 2, 1.
+Press **F2** to watch Pip play on autopilot. Demo runs are never saved.
