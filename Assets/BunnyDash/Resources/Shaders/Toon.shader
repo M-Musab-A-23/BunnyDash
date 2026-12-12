@@ -43,14 +43,12 @@ Shader "BunnyDash/Toon"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
-            #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
-                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             struct Varyings
@@ -65,7 +63,6 @@ Shader "BunnyDash/Toon"
             Varyings Vert(Attributes v)
             {
                 Varyings o;
-                UNITY_SETUP_INSTANCE_ID(v);
                 float3 ws = TransformObjectToWorld(v.positionOS.xyz);
                 o.flatWS = ws;
                 o.positionWS = Bend(ws);
@@ -112,14 +109,12 @@ Shader "BunnyDash/Toon"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fog
-            #pragma multi_compile_instancing
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 float3 smoothOS : TEXCOORD2;    // normals averaged per position, so hard edges do not split
-                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             struct Varyings
@@ -132,7 +127,6 @@ Shader "BunnyDash/Toon"
             Varyings Vert(Attributes v)
             {
                 Varyings o;
-                UNITY_SETUP_INSTANCE_ID(v);
                 float3 ws = TransformObjectToWorld(v.positionOS.xyz);
                 float3 n = TransformObjectToWorldNormal(v.smoothOS);
                 // keep the line readable far down the track
@@ -165,7 +159,7 @@ Shader "BunnyDash/Toon"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_instancing
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
@@ -174,12 +168,10 @@ Shader "BunnyDash/Toon"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
-                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             float4 Vert(Attributes v) : SV_POSITION
             {
-                UNITY_SETUP_INSTANCE_ID(v);
                 float3 ws = Bend(TransformObjectToWorld(v.positionOS.xyz));
                 float3 n = TransformObjectToWorldNormal(v.normalOS);
                 float4 cs = TransformWorldToHClip(ApplyShadowBias(ws, n, _LightDirection));

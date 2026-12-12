@@ -40,20 +40,18 @@ namespace BunnyDash
         State from, to, now;
         float t = 1f, duration = 1f;
 
-        static readonly int SkyTint = Shader.PropertyToID("_SkyTint"), GroundColor = Shader.PropertyToID("_GroundColor");
-        static readonly int Exposure = Shader.PropertyToID("_Exposure"), Thickness = Shader.PropertyToID("_AtmosphereThickness");
+        static readonly int Top = Shader.PropertyToID("_Top"), Horizon = Shader.PropertyToID("_Horizon");
+        static readonly int SunColor = Shader.PropertyToID("_SunColor"), SunDir = Shader.PropertyToID("_SunDir");
+        static readonly int Clouds = Shader.PropertyToID("_Clouds"), Stars = Shader.PropertyToID("_Stars");
+        static readonly int GSun = Shader.PropertyToID("_BunnySun"), GSky = Shader.PropertyToID("_BunnySky");
+        static readonly int GGround = Shader.PropertyToID("_BunnyGround"), GRim = Shader.PropertyToID("_BunnyRim");
 
         public Mood(Camera cam, Light sun)
         {
             this.cam = cam;
             this.sun = sun;
-            var template = Resources.Load<Material>("Mats/Sky");
-            if (template != null) sky = new Material(template);
-            else
-            {
-                var sh = Shader.Find("Skybox/Procedural");
-                if (sh != null) sky = new Material(sh);
-            }
+            var shader = Resources.Load<Shader>("Shaders/Sky");
+            if (shader != null) sky = new Material(shader);
             if (sky != null)
             {
                 RenderSettings.skybox = sky;
@@ -95,13 +93,6 @@ namespace BunnyDash
             RenderSettings.fogColor = now.fog;
             RenderSettings.fogStartDistance = now.fogStart;
             RenderSettings.fogEndDistance = now.fogEnd;
-            if (sky != null)
-            {
-                sky.SetColor(SkyTint, now.skyTop);
-                sky.SetColor(GroundColor, now.fog);
-                sky.SetFloat(Exposure, now.exposure);
-                sky.SetFloat(Thickness, 0.7f);
-            }
             if (sun != null)
             {
                 sun.color = now.sun;
@@ -109,11 +100,26 @@ namespace BunnyDash
                 sun.transform.rotation = Quaternion.Euler(now.pitch, now.yaw, 0f);
             }
             RenderSettings.ambientLight = now.ambient;
-            var sh = new SphericalHarmonicsL2();
-            sh.AddAmbientLight(now.ambient);
-            // a touch of sky colour from above so tops of things read brighter than undersides
-            sh.AddDirectionalLight(Vector3.up, now.skyHorizon * 0.35f, 1f);
-            RenderSettings.ambientProbe = sh;
+
+            // light for the toon shader
+            float night = 1f - Mathf.Clamp01(now.exposure);          // the caverns have a dark sky
+            Vector4 sunLight = (Vector4)now.sun.linear * (now.sunIntensity * 0.62f);
+            Color amb = now.ambient.linear;
+            Shader.SetGlobalVector(GSun, sunLight);
+            Shader.SetGlobalVector(GSky, (Vector4)amb * (0.7f + 0.35f * night));
+            Shader.SetGlobalVector(GGround, (Vector4)amb * (0.45f + 0.3f * night));
+            Shader.SetGlobalVector(GRim, (Vector4)now.skyHorizon.linear * (0.7f + 0.5f * night));
+
+            if (sky != null && sun != null)
+            {
+                sky.SetColor(Top, now.skyTop);
+                sky.SetColor(Horizon, now.fog);
+                sky.SetColor(SunColor, now.sun);
+                // the drawn sun sits low ahead so it can be seen; the light itself comes from the theme angle
+                sky.SetVector(SunDir, new Vector4(0.45f, 0.2f, 0.87f, 0f));
+                sky.SetFloat(Clouds, Mathf.Lerp(0.55f, 0f, night * 2f));
+                sky.SetFloat(Stars, Mathf.Clamp01(night * 2f - 0.4f));
+            }
         }
     }
 }

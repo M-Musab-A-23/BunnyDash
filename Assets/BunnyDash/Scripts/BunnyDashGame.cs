@@ -44,6 +44,8 @@ namespace BunnyDash
         readonly Autopilot pilot = new Autopilot();
         Transform world;
 
+        static readonly int BendId = Shader.PropertyToID("_BunnyBend"), HeroId = Shader.PropertyToID("_BunnyHeroZ");
+        static readonly int FadeId = Shader.PropertyToID("_BunnyFade");
         TrackItem bumped;
         float bumpTimer;
         float speed, distance, score, runTime, invulnerable, crashTimer, inputLock, time;
@@ -349,6 +351,11 @@ namespace BunnyDash
 
             bits.Tick(dt);
             mood.Tick(dt);
+            // the far track curves away, and things never block the view during a run
+            bool running = state != State.Menu && state != State.Shop;
+            Shader.SetGlobalFloat(BendId, 0.00045f);
+            Shader.SetGlobalFloat(HeroId, running ? bunny.Z : -100000f);
+            Shader.SetGlobalFloat(FadeId, running ? 1f : 0f);
             if (state != State.Paused && state != State.Resuming) rig.Tick(dt, bunny.Position, Mathf.InverseLerp(StartSpeed, MaxSpeed, speed));
             ui.Tick(udt);
             Capture(udt);

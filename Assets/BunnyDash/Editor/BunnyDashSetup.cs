@@ -9,19 +9,18 @@ using UnityEngine.Rendering.Universal;
 
 namespace BunnyDash.EditorTools
 {
-    /// <summary>Project configuration: URP pipeline, template materials, post FX, player settings and the game scene.</summary>
+    /// <summary>Project configuration: URP pipeline, post FX, player settings and the game scene.</summary>
     public static class BunnyDashSetup
     {
         public const string Root = "Assets/BunnyDash";
         public const string Res = Root + "/Resources";
         public const string ScenePath = Root + "/Scenes/BunnyDash.unity";
 
-        [MenuItem("Bunny Dash/1. Configure Project (URP, materials, player)", priority = 1)]
+        [MenuItem("Bunny Dash/1. Configure Project (URP, post FX, player)", priority = 1)]
         public static void Configure()
         {
-            Dir(Res + "/Mats"); Dir(Root + "/Settings"); Dir(Root + "/Scenes");
+            Dir(Root + "/Settings"); Dir(Root + "/Scenes");
             SetupURP();
-            TemplateMaterials();
             PostFX();
             Player();
             AssetDatabase.SaveAssets();
@@ -69,8 +68,6 @@ namespace BunnyDash.EditorTools
             RenderSettings.fogStartDistance = 45f;
             RenderSettings.fogEndDistance = 165f;
             RenderSettings.fogColor = new Color(0.79f, 0.91f, 0.98f);
-            var sky = AssetDatabase.LoadAssetAtPath<Material>(Res + "/Mats/Sky.mat");
-            if (sky != null) RenderSettings.skybox = sky;
             RenderSettings.sun = sun;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -145,49 +142,6 @@ namespace BunnyDash.EditorTools
             PlayerSettings.colorSpace = ColorSpace.Linear;
         }
 
-        static void TemplateMaterials()
-        {
-            var lit = Shader.Find("Universal Render Pipeline/Lit");
-            Mat("Lit", lit, m => { m.SetFloat("_Smoothness", 0.18f); });
-            Mat("LitGlow", lit, m =>
-            {
-                m.EnableKeyword("_EMISSION");
-                m.SetColor("_EmissionColor", Color.white);
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-            });
-            Mat("Glass", lit, m =>
-            {
-                m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0);
-                m.SetOverrideTag("RenderType", "Transparent");
-                m.renderQueue = 3000;
-                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                m.SetFloat("_ZWrite", 0);
-                m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-                m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-                m.SetFloat("_Smoothness", 0.9f);
-                m.SetColor("_BaseColor", new Color(1f, 1f, 1f, 0.25f));
-            });
-            Mat("Sky", Shader.Find("Skybox/Procedural"), m =>
-            {
-                m.SetFloat("_SunSize", 0.035f);
-                m.SetFloat("_AtmosphereThickness", 0.7f);
-                m.SetColor("_SkyTint", new Color(0.37f, 0.71f, 0.95f));
-                m.SetColor("_GroundColor", new Color(0.79f, 0.91f, 0.98f));
-                m.SetFloat("_Exposure", 1.25f);
-            });
-        }
-
-        static void Mat(string name, Shader sh, Action<Material> cfg)
-        {
-            string p = Res + "/Mats/" + name + ".mat";
-            var m = AssetDatabase.LoadAssetAtPath<Material>(p);
-            if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, p); }
-            m.shader = sh;
-            cfg(m);
-            m.enableInstancing = name != "Sky";
-            EditorUtility.SetDirty(m);
-        }
-
         static void PostFX()
         {
             string p = Res + "/PostFX.asset";
@@ -210,7 +164,7 @@ namespace BunnyDash.EditorTools
         {
             var gs = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset")[0]);
             var arr = gs.FindProperty("m_AlwaysIncludedShaders");
-            var names = new[] { "UI/Default", "UI/Default Font", "Sprites/Default", "Hidden/VideoDecode", "Skybox/Procedural" };
+            var names = new[] { "UI/Default", "UI/Default Font", "Sprites/Default", "Hidden/VideoDecode" };
             var have = new System.Collections.Generic.HashSet<Shader>();
             arr.ClearArray();
             foreach (var n in names)

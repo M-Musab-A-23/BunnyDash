@@ -71,7 +71,7 @@ namespace BunnyDash
             }
             else go.AddComponent<MeshFilter>().sharedMesh = Get(shape);
             var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = MaterialBank.Get(color, look);
+            r.sharedMaterial = MaterialBank.Get(color, look, Mathf.Max(size.x, Mathf.Max(size.y, size.z)) >= 0.2f);
             r.shadowCastingMode = shadows && look != Look.Glass ? ShadowCastingMode.On : ShadowCastingMode.Off;
             r.receiveShadows = look != Look.Glass;
             r.lightProbeUsage = LightProbeUsage.Off;

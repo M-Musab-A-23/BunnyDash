@@ -7,7 +7,8 @@ float4 _BunnySky;
 float4 _BunnyGround;
 float4 _BunnyRim;
 float _BunnyBend;       // how quickly the far track drops away
-float _BunnyHeroZ;      // where the bunny is along the track; very negative when not running
+float _BunnyHeroZ;      // where the bunny is along the track
+float _BunnyFade;       // 1 during a run, 0 in the menu and shop
 
 // The track curves down into the distance, like running over a small planet.
 float3 Bend(float3 ws)
@@ -25,7 +26,7 @@ float Dither(float2 pixel)
 // Dissolve anything about to fill the screen, and obstacles the bunny has already passed.
 void FadeClip(float3 flatWS, float2 pixel, float amount)
 {
-    if (amount < 0.5) return;
+    if (amount * _BunnyFade < 0.5) return;
     float depth = -TransformWorldToView(flatWS).z;
     float keep = saturate((depth - 3.6) / 2.6);
     if (abs(flatWS.x) < 3.6)

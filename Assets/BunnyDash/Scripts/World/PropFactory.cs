@@ -293,6 +293,7 @@ namespace BunnyDash
         {
             it.type = ItemType.Ground;
             it.length = GroundLength;
+            MaterialBank.Flat = true;
             float half = GroundLength * 0.5f;
             P(r, Shape.Cube, 0f, -0.5f, half, 90f, 1f, GroundLength, t.ground, Look.Matte, 0f, 0f, 0f, false);
             P(r, Shape.Cube, 0f, -0.08f, half, TrackHalfWidth * 2f, 0.2f, GroundLength, t.track, Look.Matte, 0f, 0f, 0f, false);
@@ -306,13 +307,20 @@ namespace BunnyDash
             // darker grass patches for a sense of speed
             P(r, Shape.Cube, -9f, 0.005f, 5f, 6f, 0.02f, 4f, t.groundDark, Look.Matte, 0f, 0f, 0f, false);
             P(r, Shape.Cube, 10f, 0.005f, 14f, 7f, 0.02f, 5f, t.groundDark, Look.Matte, 0f, 0f, 0f, false);
+            MaterialBank.Flat = false;
         }
 
         /// <summary>Roadside scenery. Variants 0..DecorVariants-1 are near props; the far variant is a hill or mountain.</summary>
         public static void Decor(Transform r, Theme t, int variant, bool far, System.Random rng, TrackItem it)
         {
             it.type = ItemType.Decor;
-            if (far) { Far(r, t, rng); return; }
+            if (far)
+            {
+                MaterialBank.Flat = true;
+                Far(r, t, rng);
+                MaterialBank.Flat = false;
+                return;
+            }
             Color f(int i) { return t.foliage[i % t.foliage.Length]; }
             switch (t.scenery)
             {
