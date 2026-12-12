@@ -15,6 +15,7 @@ namespace BunnyDash
         public const float ViewAhead = 175f, KeepBehind = 18f;
         const float Grace = 80f;                 // obstacle-free run-up at the start
         const float WarmUp = 220f;               // no walls or carts before this distance
+        const int BlendStrips = 4;               // ground strips used to fade between worlds
         const float SectionBreather = 26f;       // no obstacles right around a section boundary
 
         public readonly List<TrackItem> items = new List<TrackItem>();
@@ -159,7 +160,17 @@ namespace BunnyDash
         void SpawnGround()
         {
             var t = ThemeAt(nextGroundZ + 1f);
-            var it = Take("Ground" + ThemeIndex(t), (r, x) => PropFactory.Ground(r, t, x));
+            string key = "Ground" + ThemeIndex(t);
+            // the first strips of a new world still carry some of the old one's colours
+            float d = Dist(nextGroundZ + 1f);
+            int section = Mathf.FloorToInt(d / Theme.SectionLength), step = Mathf.FloorToInt((d - section * Theme.SectionLength) / PropFactory.GroundLength);
+            if (section > 0 && step < BlendStrips)
+            {
+                var from = Theme.For(d - Theme.SectionLength);
+                t = Theme.Blend(from, t, (step + 1f) / (BlendStrips + 1f));
+                key += "b" + step;
+            }
+            var it = Take(key, (r, x) => PropFactory.Ground(r, t, x));
             it.transform.position = new Vector3(0f, 0f, nextGroundZ);
             nextGroundZ += PropFactory.GroundLength;
         }

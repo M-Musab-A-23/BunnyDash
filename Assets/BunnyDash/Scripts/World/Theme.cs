@@ -33,6 +33,19 @@ namespace BunnyDash
 
         public static Theme For(float distance) { return All[IndexFor(distance)]; }
 
+        /// <summary>A copy of <paramref name="to"/> with its ground colours mixed towards <paramref name="from"/>.</summary>
+        public static Theme Blend(Theme from, Theme to, float k)
+        {
+            var t = (Theme)to.MemberwiseClone();
+            t.ground = Color.Lerp(from.ground, to.ground, k);
+            t.groundDark = Color.Lerp(from.groundDark, to.groundDark, k);
+            t.track = Color.Lerp(from.track, to.track, k);
+            t.trackStripe = Color.Lerp(from.trackStripe, to.trackStripe, k);
+            t.curb = Color.Lerp(from.curb, to.curb, k);
+            t.laneLine = Color.Lerp(from.laneLine, to.laneLine, k);
+            return t;
+        }
+
         static Color C(string hex) { ColorUtility.TryParseHtmlString(hex, out var c); return c; }
 
         static Theme Meadow()
