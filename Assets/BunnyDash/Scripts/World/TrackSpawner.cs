@@ -13,7 +13,8 @@ namespace BunnyDash
     public sealed class TrackSpawner
     {
         public const float ViewAhead = 175f, KeepBehind = 18f;
-        const float Grace = 45f;                 // obstacle-free run-up at the start
+        const float Grace = 80f;                 // obstacle-free run-up at the start
+        const float WarmUp = 220f;               // no walls or carts before this distance
         const float SectionBreather = 26f;       // no obstacles right around a section boundary
 
         public readonly List<TrackItem> items = new List<TrackItem>();
@@ -250,12 +251,13 @@ namespace BunnyDash
                 else k = ObstacleKind.Block;
                 // carts never roll down a lane on the path, nor into something in the previous row
                 if (k == ObstacleKind.Cart && (lane == safeLane || prevRow[lane] != null)) k = ObstacleKind.Block;
+                if (d < WarmUp && (k == ObstacleKind.Cart || k == ObstacleKind.Block)) k = ObstacleKind.Low;
                 row[lane] = k;
             }
             // keep things interesting: rows with nothing hard get a blocker
             bool anyHard = false;
             for (int i = 0; i < 3; i++) if (row[i] == ObstacleKind.Block || row[i] == ObstacleKind.Cart) anyHard = true;
-            if (!anyHard && rng.NextDouble() < 0.35 + difficulty * 0.4)
+            if (!anyHard && d >= WarmUp && rng.NextDouble() < 0.35 + difficulty * 0.4)
             {
                 int lane = (newSafe + 1 + rng.Next(2)) % 3;
                 row[lane] = ObstacleKind.Block;
