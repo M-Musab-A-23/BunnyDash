@@ -166,12 +166,14 @@ namespace BunnyDash
                         P(r, Shape.Cone, sx * 0.75f, 0f, -0.6f, 0.6f, 0.9f, 0.6f, bark, Look.Matte, 0f, 0f, -sx * 25f);
                     P(r, Shape.Sphere, -0.45f, 3.05f, -0.6f, 0.8f, 0.22f, 0.55f, moss);
                     P(r, Shape.Sphere, -0.2f, 2.85f, -0.9f, 0.3f, 0.3f, 0.16f, moss, Look.Matte, 0f, 0f, 0f, false);
-                    // shelf mushrooms on the face the bunny sees
-                    P(r, Shape.Sphere, 0.45f, 1.85f, -0.98f, 0.85f, 0.24f, 0.55f, t.accent);
-                    P(r, Shape.Sphere, 0.45f, 1.76f, -0.98f, 0.7f, 0.12f, 0.45f, t.accent2, Look.Matte, 0f, 0f, 0f, false);
-                    P(r, Shape.Sphere, -0.5f, 1.05f, -0.96f, 0.6f, 0.2f, 0.42f, t.accent);
-                    P(r, Shape.Sphere, 0.6f, 1.98f, -1.14f, 0.14f, 0.06f, 0.1f, White, Look.Matte, 0f, 0f, 0f, false);
-                    P(r, Shape.Sphere, 0.28f, 1.96f, -1.08f, 0.1f, 0.05f, 0.08f, White, Look.Matte, 0f, 0f, 0f, false);
+                    // shelf mushrooms growing from one side
+                    for (int i = 0; i < 2; i++)
+                    {
+                        float y = 1.05f + i * 0.75f, x = -0.82f - i * 0.04f, w = 0.62f - i * 0.14f;
+                        P(r, Shape.Sphere, x, y, -0.6f, w, w * 0.34f, w * 0.8f, t.accent);
+                        P(r, Shape.Sphere, x, y - 0.08f, -0.6f, w * 0.75f, w * 0.18f, w * 0.6f, t.accent2, Look.Matte, 0f, 0f, 0f, false);
+                    }
+                    P(r, Shape.Sphere, 0.25f, 1.55f, -0.93f, 0.34f, 0.46f, 0.12f, bark * 0.7f);   // knot hole
                     break;
             }
         }
