@@ -171,7 +171,7 @@ namespace BunnyDash
             if (t.scenery == Scenery.Meadow && v == 4 && rng.NextDouble() < 0.6) v = 0;   // windmills are rare
             var it = Take("Decor" + ThemeIndex(t) + "_" + v, (r, x) => PropFactory.Decor(r, t, v, false, rng, x));
             bool small = (t.scenery == Scenery.Meadow && v == 3) || (t.scenery == Scenery.Autumn && v >= 3);
-            float near = small ? 4.6f : 6.2f;
+            float near = small ? 4.6f : t.scenery == Scenery.Meadow && v == 4 ? 12f : 6.2f;
             float x0 = side * (near + (float)rng.NextDouble() * 9f);
             if (t.scenery == Scenery.Cavern && v == 5) x0 = side * (11f + (float)rng.NextDouble() * 3f);
             it.transform.position = new Vector3(x0, 0f, z);
