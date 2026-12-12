@@ -75,8 +75,9 @@ Shader "BunnyDash/Sky"
                     c *= smoothstep(0.02, 0.2, d.y);
                     col = lerp(col, lerp(_Horizon.rgb, 1.0, 0.75), c * 0.9);
 
-                    float2 cell = floor(d.xz / (d.y + 0.4) * 60.0);
-                    float star = step(0.985, Hash(cell)) * (0.6 + 0.4 * sin(_Time.y * 2.0 + Hash(cell + 7.0) * 6.28));
+                    float2 grid = d.xz / (d.y + 0.4) * 60.0, cell = floor(grid);
+                    float round = smoothstep(0.34, 0.1, length(frac(grid) - 0.5));
+                    float star = round * step(0.98, Hash(cell)) * (0.7 + 0.5 * sin(_Time.y * 2.0 + Hash(cell + 7.0) * 6.28));
                     col += star * _Stars * smoothstep(0.03, 0.25, d.y);
                 }
                 return half4(col, 1);
