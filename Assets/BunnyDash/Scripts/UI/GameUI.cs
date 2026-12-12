@@ -337,7 +337,7 @@ namespace BunnyDash
         {
             scoreText.text = score.ToString("N0");
             carrotText.text = carrots.ToString("N0");
-            if (hudBest > 0 && score > hudBest) bestText.text = "NEW BEST!";
+            if (hudBest > 0 && score > hudBest && !demoTag.gameObject.activeSelf) bestText.text = "NEW BEST!";
             distText.text = Mathf.FloorToInt(distance).ToString("N0") + " m";
             multText.gameObject.SetActive(doubled);
             sectionText.text = section;
