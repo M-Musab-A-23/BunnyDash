@@ -10,7 +10,7 @@ namespace BunnyDash
     {
         const string Prefix = "BunnyDash3D.";
         public const int MaxUpgrade = 5;
-        static readonly int[] UpgradeCosts = { 150, 300, 600, 1000, 1600 };
+        static readonly int[] UpgradeCosts = { 60, 120, 220, 350, 500 };
 
         public int bestScore, bestDistance, carrots, totalCarrots, runs, outfit;
         public int ownedOutfits = 1;                 // bit mask, outfit 0 is free
