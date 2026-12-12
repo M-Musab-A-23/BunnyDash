@@ -29,7 +29,7 @@ namespace BunnyDash
             switch (kind)
             {
                 case ObstacleKind.Low: it.halfX = 1.0f; it.halfZ = 0.3f; it.yMin = 0f; it.yMax = 0.85f; break;
-                case ObstacleKind.High: it.halfX = 1.0f; it.halfZ = 0.3f; it.yMin = 1.0f; it.yMax = 3.2f; break;
+                case ObstacleKind.High: it.halfX = 1.0f; it.halfZ = 0.3f; it.yMin = 1.0f; it.yMax = 2.4f; break;
                 case ObstacleKind.Cart: it.halfX = 0.82f; it.halfZ = 1.25f; it.yMin = 0f; it.yMax = 1.6f; it.cartSpeed = 7f; break;
                 default: it.halfX = 1.0f; it.halfZ = 1.2f; it.yMin = 0f; it.yMax = 3.2f; break;
             }
@@ -44,10 +44,10 @@ namespace BunnyDash
 
         static void SlideSign(Transform r, Color board, Color arrow, Look look = Look.Matte)
         {
-            P(r, Shape.Cube, 0f, 2.45f, 0f, 1.3f, 0.95f, 0.12f, board, look);
-            P(r, Shape.Cube, 0f, 2.55f, -0.07f, 0.16f, 0.45f, 0.04f, arrow, Look.Glow);
-            P(r, Shape.Cube, -0.12f, 2.28f, -0.07f, 0.12f, 0.34f, 0.04f, arrow, Look.Glow, 0f, 0f, 45f);
-            P(r, Shape.Cube, 0.12f, 2.28f, -0.07f, 0.12f, 0.34f, 0.04f, arrow, Look.Glow, 0f, 0f, -45f);
+            P(r, Shape.Cube, 0f, 1.98f, 0f, 1.1f, 0.74f, 0.12f, board, look);
+            P(r, Shape.Cube, 0f, 2.07f, -0.07f, 0.14f, 0.36f, 0.04f, arrow, Look.Glow);
+            P(r, Shape.Cube, -0.1f, 1.85f, -0.07f, 0.11f, 0.28f, 0.04f, arrow, Look.Glow, 0f, 0f, 45f);
+            P(r, Shape.Cube, 0.1f, 1.85f, -0.07f, 0.11f, 0.28f, 0.04f, arrow, Look.Glow, 0f, 0f, -45f);
         }
 
         static void Wheels(Transform r, TrackItem it, Color c, float y = 0.32f)
