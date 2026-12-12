@@ -29,6 +29,7 @@ namespace BunnyDash
         readonly Button[] outfitButtons = new Button[Outfit.All.Length];
         readonly Button playButton, resumeButton, againButton, shopBack;
 
+        float hudBest;
         float bannerT = 99f, toastT = 99f, hintT = 99f, newPulse;
         static readonly Vector2 C = new Vector2(0.5f, 0.5f);
 
@@ -240,6 +241,7 @@ namespace BunnyDash
         public void ShowHud(float best)
         {
             ShowOnly(hud);
+            hudBest = best;
             bestText.text = best > 0 ? "Best " + best.ToString("N0") : "";
             hintT = 0f;
             Deselect();
@@ -286,6 +288,7 @@ namespace BunnyDash
         {
             scoreText.text = score.ToString("N0");
             carrotText.text = carrots.ToString("N0");
+            if (hudBest > 0 && score > hudBest) bestText.text = "NEW BEST!";
             distText.text = Mathf.FloorToInt(distance).ToString("N0") + " m";
             multText.gameObject.SetActive(doubled);
             sectionText.text = section;
