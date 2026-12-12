@@ -251,6 +251,7 @@ namespace BunnyDash
         public void ShowPause(bool on)
         {
             ShowOnly(on ? pause : hud);
+            hintText.gameObject.SetActive(!on);
             if (on) Select(resumeButton); else Deselect();
         }
 
