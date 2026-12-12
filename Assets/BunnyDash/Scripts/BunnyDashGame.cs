@@ -397,6 +397,7 @@ namespace BunnyDash
                 ui.Toast(PowerUps.Name((PowerUpType)expired) + " wore off", new Color(1f, 1f, 1f, 0.9f));
             }
             UpdatePowerVisuals();
+            ui.SetDemo(demoMode);
 
             int s = Mathf.FloorToInt(distance / Theme.SectionLength);
             if (s != section)

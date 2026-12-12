@@ -16,7 +16,7 @@ namespace BunnyDash
 
         readonly GameObject menu, shop, hud, pause, over;
         readonly Text menuStats, menuDemo;
-        readonly Text scoreText, carrotText, distText, bestText, sectionText, multText;
+        readonly Text scoreText, carrotText, distText, bestText, sectionText, multText, demoTag;
         readonly Text bannerTitle, bannerSub, toastText, hintText, soundText;
         readonly CanvasGroup bannerGroup, toastGroup, hintGroup;
         readonly Image[] barFill = new Image[PowerUps.Count];
@@ -117,6 +117,7 @@ namespace BunnyDash
             distText = UIKit.Label(ht, "0 m", 40, UIKit.Cream, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-40f, -110f), new Vector2(400f, 50f));
             bestText = UIKit.Label(ht, "", 24, new Color(1f, 0.88f, 0.55f), TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-40f, -162f), new Vector2(400f, 34f));
             sectionText = UIKit.Label(ht, "", 26, UIKit.Cream, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(600f, 34f));
+            demoTag = UIKit.Label(ht, "DEMO MODE  -  F2 to take over", 28, UIKit.CarrotOrange, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(700f, 40f));
             for (int i = 0; i < PowerUps.Count; i++)
             {
                 var p = (PowerUpType)i;
@@ -269,6 +270,8 @@ namespace BunnyDash
         }
 
         public void SetSound(bool muted) { soundText.gameObject.SetActive(muted); }
+
+        public void SetDemo(bool on) { if (demoTag.gameObject.activeSelf != on) demoTag.gameObject.SetActive(on); }
 
         public void Banner(string title, string sub)
         {
