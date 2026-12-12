@@ -183,3 +183,9 @@ Tools/Export-Windows.ps1  batch build script used by Build-Windows.cmd
 * Section length, colours, lighting and obstacle mix: `Scripts/World/Theme.cs`.
 * Row spacing, carrot patterns and power-up frequency: `Scripts/World/TrackSpawner.cs`.
 * Power-up durations and names: `Scripts/Core/PowerUps.cs`. Shop prices: `Scripts/Core/SaveData.cs` and `Scripts/Core/Outfits.cs`.
+
+## Credits
+
+Designed and developed by **Muhammad Musab Abdullah** ([@M-Musab-A-23](https://github.com/M-Musab-A-23)).
+
+Made with [Unity](https://unity.com/) and the Universal Render Pipeline.
