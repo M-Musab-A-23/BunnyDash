@@ -113,6 +113,11 @@ namespace BunnyDash
             ui.onBack = CloseShop;
             ui.onBuyUpgrade = BuyUpgrade;
             ui.onOutfit = PickOutfit;
+            ui.onSettings = () => ui.ShowSettings(true, save);
+            ui.onSettingsClose = () => ui.ShowSettings(false, save);
+            ui.onFullscreen = ToggleFullscreen;
+            ui.onMusic = d => ChangeVolume(ref save.musicLevel, d);
+            ui.onSfx = d => ChangeVolume(ref save.sfxLevel, d);
             ui.SetSound(save.muted);
 
             ParseCommandLine();
@@ -296,6 +301,7 @@ namespace BunnyDash
                 case State.Menu:
                     bunny.model.Idle(dt, time);
                     track.Tick(bunny.Z, 0f, dt, time);
+                    if (SettingsInput()) break;
                     if (BunnyInput.Confirm) StartRun();
                     else if (BunnyInput.Shop) OpenShop();
 #if !UNITY_EDITOR
@@ -316,6 +322,7 @@ namespace BunnyDash
                     TickRun(dt);
                     break;
                 case State.Paused:
+                    if (SettingsInput()) break;
                     if (BunnyInput.Pause) SetPaused(false);
                     else if (BunnyInput.Restart) Restart();
                     else if (BunnyInput.Quit) EnterMenu();
@@ -356,11 +363,7 @@ namespace BunnyDash
                 ui.SetSound(save.muted);
                 save.Save();
             }
-            if (BunnyInput.Fullscreen && !Application.isEditor)
-            {
-                if (Screen.fullScreen) Screen.SetResolution(1280, 720, FullScreenMode.Windowed);
-                else Screen.SetResolution(Screen.currentResolution.width, Screen.currentResolution.height, FullScreenMode.FullScreenWindow);
-            }
+            if (BunnyInput.Fullscreen) ToggleFullscreen();
             if (BunnyInput.Demo)
             {
                 demoMode = !demoMode;
@@ -631,6 +634,35 @@ namespace BunnyDash
         {
             music.volume = 0.45f * save.musicLevel / SaveData.VolumeSteps;
             sfx.volume = (float)save.sfxLevel / SaveData.VolumeSteps;
+        }
+
+        void ToggleFullscreen()
+        {
+            if (Application.isEditor) return;
+            if (Screen.fullScreen) Screen.SetResolution(1280, 720, FullScreenMode.Windowed);
+            else Screen.SetResolution(Screen.currentResolution.width, Screen.currentResolution.height, FullScreenMode.FullScreenWindow);
+        }
+
+        void ChangeVolume(ref int level, int step)
+        {
+            level = Mathf.Clamp(level + step, 0, SaveData.VolumeSteps);
+            save.Save();
+            ApplyVolumes();
+            ui.ShowSettings(true, save);
+            Play(bank.Carrot, 0.55f);
+        }
+
+        /// <summary>Keyboard handling while the settings panel is up. True when it swallowed this frame.</summary>
+        bool SettingsInput()
+        {
+            if (ui.SettingsOpen)
+            {
+                if (BunnyInput.Back || BunnyInput.Settings) ui.ShowSettings(false, save);
+                return true;
+            }
+            if (!BunnyInput.Settings) return false;
+            ui.ShowSettings(true, save);
+            return true;
         }
 
         void Play(AudioClip clip, float volume = 1f)

@@ -101,7 +101,13 @@ namespace BunnyDash
             cb.selectedColor = new Color(1.05f, 1.05f, 1.05f);
             cb.colorMultiplier = 1.2f;
             b.colors = cb;
-            if (onClick != null) b.onClick.AddListener(onClick);
+            if (onClick != null) b.onClick.AddListener(() =>
+            {
+                // do not leave the button selected, or a later Space would press it again
+                var es = UnityEngine.EventSystems.EventSystem.current;
+                if (es != null) es.SetSelectedGameObject(null);
+                onClick();
+            });
             var shadow = img.gameObject.AddComponent<Shadow>();
             shadow.effectColor = new Color(0f, 0f, 0f, 0.35f);
             shadow.effectDistance = new Vector2(0f, -5f);

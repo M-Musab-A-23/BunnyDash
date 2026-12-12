@@ -11,10 +11,12 @@ namespace BunnyDash
     /// </summary>
     public sealed class GameUI
     {
-        public Action onPlay, onShop, onQuit, onResume, onRestart, onMenu, onBack;
+        public Action onPlay, onShop, onQuit, onResume, onRestart, onMenu, onBack, onSettings, onFullscreen, onSettingsClose;
+        public Action<int> onMusic, onSfx;
         public Action<int> onBuyUpgrade, onOutfit;
 
-        readonly GameObject menu, shop, hud, pause, over;
+        readonly GameObject menu, shop, hud, pause, over, settings;
+        readonly Text musicText, sfxText;
         readonly Text menuStats, menuDemo;
         readonly Text scoreText, carrotText, distText, bestText, sectionText, multText, demoTag;
         readonly Text bannerTitle, bannerSub, toastText, hintText, soundText, countText;
@@ -58,8 +60,9 @@ namespace BunnyDash
             UIKit.Label(mt, "Hop, slide and dodge through four wild worlds", 32, UIKit.Cream, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(126f, -420f), new Vector2(900f, 50f));
             menuStats = UIKit.Label(mt, "", 30, new Color(1f, 0.88f, 0.55f), TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(126f, -475f), new Vector2(900f, 50f));
             playButton = UIKit.Button(mt, "RUN!   [Space]", Green, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(126f, -580f), new Vector2(480f, 100f), () => onPlay?.Invoke(), 42);
-            UIKit.Button(mt, "Carrot Patch Shop   [C]", UIKit.CarrotOrange * 0.92f, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(126f, -700f), new Vector2(480f, 84f), () => onShop?.Invoke(), 32);
-            UIKit.Button(mt, "Quit   [Q]", Grey, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(126f, -805f), new Vector2(480f, 76f), () => onQuit?.Invoke(), 30);
+            UIKit.Button(mt, "Carrot Patch Shop   [C]", UIKit.CarrotOrange * 0.92f, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(126f, -695f), new Vector2(480f, 84f), () => onShop?.Invoke(), 32);
+            UIKit.Button(mt, "Settings   [O]", Blue, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(126f, -795f), new Vector2(480f, 76f), () => onSettings?.Invoke(), 30);
+            UIKit.Button(mt, "Quit   [Q]", Grey, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(126f, -890f), new Vector2(480f, 76f), () => onQuit?.Invoke(), 30);
 
             var controls = UIKit.Box(mt, "Controls", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-60f, 50f), new Vector2(660f, 250f), UIKit.Panel).transform;
             UIKit.Label(controls, "HOW TO PLAY", 28, UIKit.CarrotOrange, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(30f, -20f), new Vector2(600f, 40f));
@@ -155,7 +158,8 @@ namespace BunnyDash
             UIKit.Label(pause.transform, "PAUSED", 110, Color.white, TextAnchor.MiddleCenter, C, C, new Vector2(0f, 200f), new Vector2(900f, 130f));
             resumeButton = UIKit.Button(pause.transform, "Resume   [Esc]", Green, C, C, new Vector2(0f, 40f), new Vector2(460f, 90f), () => onResume?.Invoke(), 36);
             UIKit.Button(pause.transform, "Restart   [R]", Blue, C, C, new Vector2(0f, -70f), new Vector2(460f, 80f), () => onRestart?.Invoke(), 32);
-            UIKit.Button(pause.transform, "Main menu   [Q]", Grey, C, C, new Vector2(0f, -170f), new Vector2(460f, 80f), () => onMenu?.Invoke(), 32);
+            UIKit.Button(pause.transform, "Main menu   [Q]", Grey, C, C, new Vector2(0f, -260f), new Vector2(460f, 80f), () => onMenu?.Invoke(), 32);
+            UIKit.Button(pause.transform, "Settings   [O]", Plum, C, C, new Vector2(0f, -165f), new Vector2(460f, 80f), () => onSettings?.Invoke(), 32);
 
             // ------------------------------------------------------------ game over
             over = UIKit.Fill(root, "GameOver").gameObject;
@@ -172,7 +176,42 @@ namespace BunnyDash
             UIKit.Button(op, "Shop   [C]", UIKit.CarrotOrange * 0.92f, new Vector2(0.5f, 0f), C, new Vector2(-135f, 62f), new Vector2(250f, 76f), () => onShop?.Invoke(), 30);
             UIKit.Button(op, "Menu   [Esc]", Grey, new Vector2(0.5f, 0f), C, new Vector2(135f, 62f), new Vector2(250f, 76f), () => onMenu?.Invoke(), 30);
 
+            // ------------------------------------------------------------ settings (drawn over menu or pause)
+            settings = UIKit.Fill(root, "Settings").gameObject;
+            var dim = UIKit.Box(settings.transform, "Shade", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, new Color(0.08f, 0.05f, 0.14f, 0.85f), null);
+            dim.rectTransform.anchorMax = Vector2.one;
+            dim.sprite = null;
+            dim.type = Image.Type.Simple;
+            dim.raycastTarget = true;                       // swallow clicks meant for the screen underneath
+            var gp = UIKit.Box(settings.transform, "Panel", C, C, Vector2.zero, new Vector2(820f, 620f), UIKit.Panel).transform;
+            UIKit.Label(gp, "SETTINGS", 72, UIKit.CarrotOrange, TextAnchor.MiddleCenter, C, C, new Vector2(0f, 230f), new Vector2(700f, 90f));
+            musicText = VolumeRow(gp, "Music", 100f, d => onMusic?.Invoke(d));
+            sfxText = VolumeRow(gp, "Sounds", -10f, d => onSfx?.Invoke(d));
+            UIKit.Button(gp, "Fullscreen / window   [F]", Blue, C, C, new Vector2(0f, -120f), new Vector2(520f, 80f), () => onFullscreen?.Invoke(), 30);
+            UIKit.Button(gp, "Back   [Esc]", Grey, C, C, new Vector2(0f, -225f), new Vector2(360f, 76f), () => onSettingsClose?.Invoke(), 30);
+            settings.SetActive(false);
+
             ShowOnly(null);
+        }
+
+        static Text VolumeRow(Transform parent, string name, float y, Action<int> step)
+        {
+            UIKit.Label(parent, name, 40, UIKit.Cream, TextAnchor.MiddleLeft, C, new Vector2(0f, 0.5f), new Vector2(-330f, y), new Vector2(240f, 60f));
+            UIKit.Button(parent, "-", Plum, C, C, new Vector2(-40f, y), new Vector2(80f, 80f), () => step(-1), 48);
+            var value = UIKit.Label(parent, "", 40, Color.white, TextAnchor.MiddleCenter, C, C, new Vector2(100f, y), new Vector2(170f, 60f));
+            UIKit.Button(parent, "+", Plum, C, C, new Vector2(240f, y), new Vector2(80f, 80f), () => step(1), 48);
+            return value;
+        }
+
+        public bool SettingsOpen { get { return settings.activeSelf; } }
+
+        public void ShowSettings(bool on, SaveData save)
+        {
+            settings.SetActive(on);
+            Deselect();
+            if (!on) return;
+            musicText.text = save.musicLevel == 0 ? "Off" : new string('|', save.musicLevel * 2);
+            sfxText.text = save.sfxLevel == 0 ? "Off" : new string('|', save.sfxLevel * 2);
         }
 
         static Text StatRow(Transform parent, string name, float y)
@@ -183,6 +222,7 @@ namespace BunnyDash
 
         void ShowOnly(GameObject screen)
         {
+            settings.SetActive(false);
             menu.SetActive(screen == menu);
             shop.SetActive(screen == shop);
             hud.SetActive(screen == hud || screen == pause);

@@ -13,7 +13,7 @@ namespace BunnyDash
     public static class BunnyInput
     {
         public static bool Left, Right, Jump, Slide, Tap;
-        public static bool Pause, Confirm, Restart, Back, Mute, Fullscreen, Demo, Quit, Shop;
+        public static bool Pause, Confirm, Restart, Back, Mute, Fullscreen, Demo, Quit, Shop, Settings;
 
         static bool pointerWasDown, swiped;
         static Vector2 pointerStart;
@@ -33,6 +33,7 @@ namespace BunnyDash
             Demo = Down(KeyCode.F2);
             Quit = Down(KeyCode.Q);
             Shop = Down(KeyCode.C);
+            Settings = Down(KeyCode.O);
 
             // swipe / tap
             Tap = false;
@@ -69,6 +70,7 @@ namespace BunnyDash
                 case KeyCode.W: return kb.wKey.wasPressedThisFrame;
                 case KeyCode.S: return kb.sKey.wasPressedThisFrame;
                 case KeyCode.C: return kb.cKey.wasPressedThisFrame;
+                case KeyCode.O: return kb.oKey.wasPressedThisFrame;
                 case KeyCode.Space: return kb.spaceKey.wasPressedThisFrame;
                 case KeyCode.LeftShift: return kb.leftShiftKey.wasPressedThisFrame;
                 case KeyCode.Escape: return kb.escapeKey.wasPressedThisFrame;
