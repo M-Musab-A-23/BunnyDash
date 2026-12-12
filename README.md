@@ -102,3 +102,15 @@ X to restart, Y for the shop, Start to pause.
 
 Settings has separate music and sound volumes and a fullscreen toggle. Resuming from pause counts down 3, 2, 1.
 Press **F2** to watch Pip play on autopilot. Demo runs are never saved.
+
+## Under the hood
+
+Everything is built by code when the game starts. There are no imported models, textures or audio files.
+
+* Cartoon shading with soft two-tone light, ink outlines, rim light and shadows (custom URP shaders)
+* Rounded meshes generated at run time
+* A painted sky with sun, drifting clouds and cave stars
+* A track that curves away into the distance, with close obstacles dissolving so they never block the view
+* Bloom, colour grading, vignette and fog
+* A track generator that always leaves a passable path, moving at most one lane between rows
+* Synthesised sound effects and a looping chiptune track
