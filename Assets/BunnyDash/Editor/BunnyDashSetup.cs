@@ -184,6 +184,7 @@ namespace BunnyDash.EditorTools
             AlwaysIncludedShaders();
             PlayerSettings.companyName = "Muhammad Musab Abdullah";
             PlayerSettings.productName = "Bunny Dash";
+            PlayerSettings.bundleVersion = "2.0.0";
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             PlayerSettings.defaultScreenWidth = 1920; PlayerSettings.defaultScreenHeight = 1080;
             PlayerSettings.runInBackground = false;
