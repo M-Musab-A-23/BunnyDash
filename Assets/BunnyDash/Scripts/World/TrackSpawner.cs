@@ -322,7 +322,7 @@ namespace BunnyDash
 
         void PlaceCarrot(int lane, float z, float y)
         {
-            bool golden = rng.NextDouble() < 0.04;
+            bool golden = rng.NextDouble() < 0.07;
             var it = Take(golden ? "GoldCarrot" : "Carrot", (r, x) => PropFactory.Carrot(r, golden, x));
             it.transform.position = new Vector3(BunnyRunner.LaneX(lane), y, z);
             it.baseY = y;
