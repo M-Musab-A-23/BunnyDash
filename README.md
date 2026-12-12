@@ -55,3 +55,24 @@ A new world starts every 600 m, each with its own sky, light, scenery and obstac
 | **Maple Hollow** | Fallen logs | Low branches | Barrel wagons | Giant stumps |
 | **Frostfall Peaks** | Snow barriers | Icicle beams | Runaway sleds | Ice walls |
 | **Glowcap Caverns** | Crystal ridges | Hanging crystals | Mine carts | Crystal pillars |
+
+## Carrots, power-ups and the shop
+
+**Carrots** are worth 10 points each and go into your wallet. **Golden carrots** are worth 5 carrots.
+
+| Power-up | Effect | Lasts |
+|---|---|---|
+| **Whisker Pull** | Nearby carrots fly to you | 9 s |
+| **Burrow Bubble** | Absorbs one crash and knocks the obstacle away | 12 s |
+| **Lucky Clover** | Double points | 10 s |
+| **Bounce Paws** | Every jump is a super hop that clears carts and slide bars | 8 s |
+
+![The Carrot Patch shop](docs/screenshots/shop.jpg)
+
+Spend carrots in the **Carrot Patch** shop:
+
+* **Upgrades:** five levels per power-up, +2 seconds each, from 60 to 500 carrots.
+* **Outfits:** Clover (free), Dusk (80), Marmalade (180), Snowdrop (320) and Cocoa (500).
+
+Your score is the distance you run plus carrot points. Leaving a run early (restart, main menu or closing the game)
+still keeps its carrots and score.
