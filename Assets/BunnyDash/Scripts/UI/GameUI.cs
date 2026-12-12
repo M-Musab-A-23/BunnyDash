@@ -251,7 +251,7 @@ namespace BunnyDash
             if (on) Select(resumeButton); else Deselect();
         }
 
-        public void ShowGameOver(string reason, int score, int distance, int carrots, int golden, int best, bool newBest, int wallet)
+        public void ShowGameOver(string reason, int score, int distance, int carrots, int golden, int best, bool newBest, int wallet, bool demo)
         {
             ShowOnly(over);
             overTitle.text = newBest ? "WHOA!" : "OOF!";
@@ -260,7 +260,7 @@ namespace BunnyDash
             overDist.text = distance.ToString("N0") + " m";
             overCarrots.text = golden > 0 ? string.Format("{0:N0}  ({1} golden)", carrots, golden) : carrots.ToString("N0");
             overBest.text = best.ToString("N0");
-            overWallet.text = "Carrot wallet: " + wallet.ToString("N0") + "  -  spend them in the shop";
+            overWallet.text = demo ? "Demo run - nothing was saved" : "Carrot wallet: " + wallet.ToString("N0") + "  -  spend them in the shop";
             overNew.gameObject.SetActive(newBest);
             newPulse = 0f;
             Deselect();

@@ -44,7 +44,7 @@ namespace BunnyDash
         float speed, distance, score, runTime, invulnerable, crashTimer, inputLock, time;
         int carrots, goldenCarrots, section;
         string crashReason;
-        bool newBest, runOpen;
+        bool newBest, runOpen, demoUsed;
 
         // command line: -autoplay, -shop, -capture <folder>, -captureEvery <s>, -quitAfter <s>
         string captureDir;
@@ -214,6 +214,7 @@ namespace BunnyDash
             if (state != State.Menu) ResetWorld();
             state = State.Playing;
             runOpen = true;
+            demoUsed = false;
             speed = StartSpeed;
             inputLock = 0.15f;
             newBest = false;
@@ -348,6 +349,7 @@ namespace BunnyDash
         void TickRun(float dt)
         {
             runTime += dt;
+            demoUsed |= demoMode;
             speed = Mathf.Min(MaxSpeed, StartSpeed + runTime * SpeedGain);
             inputLock -= dt;
             bool super = power.Has(PowerUpType.BouncePaws);
@@ -566,7 +568,7 @@ namespace BunnyDash
             crashTimer = 0f;
             int finalScore = Mathf.FloorToInt(score);
             newBest = BankRun();
-            ui.ShowGameOver(crashReason, finalScore, Mathf.FloorToInt(distance), carrots, goldenCarrots, save.bestScore, newBest, save.carrots);
+            ui.ShowGameOver(crashReason, finalScore, Mathf.FloorToInt(distance), carrots, goldenCarrots, save.bestScore, newBest, save.carrots, demoUsed);
             Play(bank.GameOver);
         }
 
@@ -578,6 +580,7 @@ namespace BunnyDash
         {
             if (!runOpen) return false;
             runOpen = false;
+            if (demoUsed) return false;
             int finalScore = Mathf.FloorToInt(score);
             bool best = finalScore > save.bestScore;
             if (best) save.bestScore = finalScore;
