@@ -114,3 +114,43 @@ Everything is built by code when the game starts. There are no imported models, 
 * Bloom, colour grading, vignette and fog
 * A track generator that always leaves a passable path, moving at most one lane between rows
 * Synthesised sound effects and a looping chiptune track
+
+## Saved data
+
+Stored with Unity `PlayerPrefs` under the `BunnyDash3D.` prefix: high score, best distance, carrot wallet, total
+carrots collected, number of runs, upgrade levels, owned and selected outfit, and the sound settings.
+
+## Building from source
+
+Requirements: **Unity 6000.3.24f1** with **Windows Build Support (Mono)**, installed through Unity Hub in the
+default location (`C:\Program Files\Unity\Hub\Editor\6000.3.24f1`).
+
+**One click:** close the project in the editor and run `Build-Windows.cmd` in the project root. It imports the
+project, configures it, builds the scene and writes:
+
+* `Build/Windows/BunnyDash.exe` (with `BunnyDash_Data`, `UnityPlayer.dll` and friends next to it)
+* `Build/BunnyDash-Windows.zip`, ready to share
+
+**From the editor:** open the project in Unity Hub, then use the **Bunny Dash** menu:
+
+1. **Configure Project** creates the URP pipeline asset, post-processing profile and player settings.
+2. **Build Game Scene** writes `Assets/BunnyDash/Scenes/BunnyDash.unity`.
+3. **Build Windows EXE** builds `Build/Windows/BunnyDash.exe`.
+
+`>> DO EVERYTHING` runs all three. **Open Game Scene** opens the scene so you can press Play.
+
+**Command line:**
+
+```
+"C:\Program Files\Unity\Hub\Editor\6000.3.24f1\Editor\Unity.exe" -batchmode -buildTarget Win64 -projectPath D:\BunnyDash -executeMethod BunnyDash.EditorTools.BuildTool.Batch -logFile Build\unity.log -quit
+```
+
+### Player command-line options
+
+| Option | Effect |
+|---|---|
+| `-autoplay` | Start a run straight away in demo mode and restart automatically after each crash |
+| `-shop` | Open the Carrot Patch shop on start |
+| `-capture <folder>` | Save a screenshot into the folder every few seconds |
+| `-captureEvery <seconds>` | Screenshot interval (default 3) |
+| `-quitAfter <seconds>` | Quit after this many seconds |
