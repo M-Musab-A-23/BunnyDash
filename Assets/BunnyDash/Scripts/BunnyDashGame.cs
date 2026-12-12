@@ -18,7 +18,7 @@ namespace BunnyDash
         public const float RebaseAt = 1000f;
         public const int CarrotPoints = 10, GoldenCarrotValue = 5, SectionBonus = 250;
 
-        enum State { Menu, Shop, Playing, Paused, Crashed, GameOver }
+        enum State { Menu, Shop, Playing, Paused, Resuming, Crashed, GameOver }
 
         [Tooltip("Directional light used as the sun (found or created automatically when empty).")]
         public Light sun;
@@ -26,7 +26,10 @@ namespace BunnyDash
         [Tooltip("Start in demo mode: the bunny plays by itself (F2 toggles it).")]
         public bool demoMode;
 
+        const float CountStep = 0.6f;                      // seconds per number of the resume countdown
+
         State state, shopReturn;
+        float countdown;
         Camera cam;
         CameraRig rig;
         Mood mood;
@@ -127,7 +130,7 @@ namespace BunnyDash
         void OnApplicationFocus(bool focus)
         {
 #if !UNITY_EDITOR
-            if (!focus && state == State.Playing && !autoplayArg) SetPaused(true);
+            if (!focus && (state == State.Playing || state == State.Resuming) && !autoplayArg) SetPaused(true);
 #endif
         }
 
@@ -241,21 +244,31 @@ namespace BunnyDash
 
         void SetPaused(bool on)
         {
-            if (on && state == State.Playing)
+            if (on && (state == State.Playing || state == State.Resuming))
             {
                 state = State.Paused;
                 Time.timeScale = 0f;
                 music.Pause();
+                ui.Countdown(0);
                 ui.ShowPause(true);
             }
             else if (!on && state == State.Paused)
             {
-                state = State.Playing;
-                Time.timeScale = 1f;
-                music.UnPause();
+                state = State.Resuming;
+                countdown = CountStep * 3f;
                 ui.ShowPause(false);
-                inputLock = 0.1f;
             }
+        }
+
+        void TickCountdown(float udt)
+        {
+            if (BunnyInput.Pause) { SetPaused(true); return; }
+            countdown -= udt;
+            if (countdown > 0f) { ui.Countdown(Mathf.CeilToInt(countdown / CountStep)); return; }
+            ui.Countdown(0);
+            state = State.Playing;
+            Time.timeScale = 1f;
+            music.UnPause();
         }
 
         void QuitGame()
@@ -301,6 +314,9 @@ namespace BunnyDash
                     else if (BunnyInput.Restart) Restart();
                     else if (BunnyInput.Quit) EnterMenu();
                     break;
+                case State.Resuming:
+                    TickCountdown(udt);
+                    break;
                 case State.Crashed:
                     crashTimer += udt;
                     bunny.TickCrash(dt);
@@ -320,7 +336,7 @@ namespace BunnyDash
 
             bits.Tick(dt);
             mood.Tick(dt);
-            if (state != State.Paused) rig.Tick(dt, bunny.Position, Mathf.InverseLerp(StartSpeed, MaxSpeed, speed));
+            if (state != State.Paused && state != State.Resuming) rig.Tick(dt, bunny.Position, Mathf.InverseLerp(StartSpeed, MaxSpeed, speed));
             ui.Tick(udt);
             Capture(udt);
         }

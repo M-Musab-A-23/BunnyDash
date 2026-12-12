@@ -17,7 +17,7 @@ namespace BunnyDash
         readonly GameObject menu, shop, hud, pause, over;
         readonly Text menuStats, menuDemo;
         readonly Text scoreText, carrotText, distText, bestText, sectionText, multText, demoTag;
-        readonly Text bannerTitle, bannerSub, toastText, hintText, soundText;
+        readonly Text bannerTitle, bannerSub, toastText, hintText, soundText, countText;
         readonly CanvasGroup bannerGroup, toastGroup, hintGroup;
         readonly Image[] barFill = new Image[PowerUps.Count];
         readonly GameObject[] barRow = new GameObject[PowerUps.Count];
@@ -143,6 +143,8 @@ namespace BunnyDash
             toastGroup = toastText.gameObject.AddComponent<CanvasGroup>();
             toastGroup.alpha = 0f;
             soundText = UIKit.Label(root, "Sound off (M)", 22, new Color(1f, 1f, 1f, 0.75f), TextAnchor.LowerRight, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-30f, 20f), new Vector2(300f, 30f), true, FontStyle.Normal);
+
+            countText = UIKit.Label(root, "", 220, Color.white, TextAnchor.MiddleCenter, C, C, new Vector2(0f, 80f), new Vector2(600f, 260f));
 
             // ------------------------------------------------------------ pause
             pause = UIKit.Fill(root, "Pause").gameObject;
@@ -274,6 +276,8 @@ namespace BunnyDash
         public void SetSound(bool muted) { soundText.gameObject.SetActive(muted); }
 
         public void SetDemo(bool on) { if (demoTag.gameObject.activeSelf != on) demoTag.gameObject.SetActive(on); }
+
+        public void Countdown(int n) { countText.text = n > 0 ? n.ToString() : ""; }
 
         public void Banner(string title, string sub)
         {
