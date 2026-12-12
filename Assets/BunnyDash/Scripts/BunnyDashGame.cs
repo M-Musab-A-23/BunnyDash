@@ -44,6 +44,8 @@ namespace BunnyDash
         readonly Autopilot pilot = new Autopilot();
         Transform world;
 
+        TrackItem bumped;
+        float bumpTimer;
         float speed, distance, score, runTime, invulnerable, crashTimer, inputLock, time;
         int carrots, goldenCarrots, section;
         string crashReason;
@@ -405,6 +407,7 @@ namespace BunnyDash
 
             track.Tick(bunny.Z, speed, dt, time);
             invulnerable -= dt;
+            bumpTimer -= dt;
             Collide(dz, dt);
             if (state != State.Playing) return;
 
@@ -492,7 +495,7 @@ namespace BunnyDash
                 {
                     case ItemType.Obstacle:
                     {
-                        if (it.flung || invulnerable > 0f) break;
+                        if (it.flung || invulnerable > 0f || (it == bumped && bumpTimer > 0f)) break;
                         if (Mathf.Abs(q.z - b.z) > it.halfZ + BunnyRunner.HalfDepth) break;
                         if (Mathf.Abs(q.x - b.x) > it.halfX + BunnyRunner.HalfWidth) break;
                         if (b.y >= it.yMax || b.y + h <= it.yMin) break;
@@ -502,6 +505,8 @@ namespace BunnyDash
                         if (side)
                         {
                             bunny.BounceBack();
+                            bumped = it;
+                            bumpTimer = 0.25f;
                             Play(bank.Bump);
                             rig.Shake(0.5f);
                             break;
