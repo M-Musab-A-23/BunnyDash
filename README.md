@@ -30,3 +30,17 @@ whole winter store is gone, and a trail of crumbs leads out of the burrow.
 
 It runs across **Clover Meadow**, down into **Maple Hollow**, up over **Frostfall Peaks** and deep into the
 **Glowcap Caverns**, then all the way round again. Pip has never been good at stopping.
+
+## How to play
+
+Pip runs forward automatically and keeps getting faster. Stay on your paws as long as you can:
+
+* **Switch lanes** to get around walls and runaway carts.
+* **Jump** over low things.
+* **Slide** under high things. A sign with a down arrow marks them.
+* Bumping into something from the side just knocks you back into your lane. Running into it head-on ends the run.
+* Every new world you reach gives a **250-point bonus**, and each passes through a bunny-eared arch.
+
+![An arch into the next world](docs/screenshots/arch.jpg)
+
+The first stretch is a gentle warm-up. After the first lap of all four worlds the rows get tighter.
