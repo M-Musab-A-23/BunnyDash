@@ -22,3 +22,11 @@ carrot you can, and dress up your bunny with the winnings.**
 
 **Requirements:** Windows 10 or 11 (64-bit) with a DirectX 11 graphics card or integrated GPU. A keyboard, a mouse or
 touch screen, or an Xbox-style gamepad.
+
+## The story
+
+Pip is a small cream-coloured bunny with lavender ear tips, a striped scarf and a serious carrot habit. One morning the
+whole winter store is gone, and a trail of crumbs leads out of the burrow.
+
+It runs across **Clover Meadow**, down into **Maple Hollow**, up over **Frostfall Peaks** and deep into the
+**Glowcap Caverns**, then all the way round again. Pip has never been good at stopping.
