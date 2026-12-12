@@ -245,6 +245,7 @@ namespace BunnyDash
             hudBest = best;
             bestText.text = best > 0 ? "Best " + best.ToString("N0") : "";
             hintT = 0f;
+            hintText.gameObject.SetActive(true);
             Deselect();
         }
 
