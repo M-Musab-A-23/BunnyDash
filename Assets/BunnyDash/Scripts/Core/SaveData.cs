@@ -16,6 +16,8 @@ namespace BunnyDash
         public int ownedOutfits = 1;                 // bit mask, outfit 0 is free
         public readonly int[] upgrades = new int[PowerUps.Count];
         public bool muted;
+        public int musicLevel = 3, sfxLevel = 4;       // volume steps, 0..VolumeSteps
+        public const int VolumeSteps = 4;
 
         public static SaveData Load()
         {
@@ -29,6 +31,8 @@ namespace BunnyDash
                 outfit = PlayerPrefs.GetInt(Prefix + "Outfit", 0),
                 ownedOutfits = PlayerPrefs.GetInt(Prefix + "OwnedOutfits", 1) | 1,
                 muted = PlayerPrefs.GetInt(Prefix + "Muted", 0) == 1,
+                musicLevel = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Music", 3), 0, VolumeSteps),
+                sfxLevel = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Sfx", 4), 0, VolumeSteps),
             };
             for (int i = 0; i < s.upgrades.Length; i++)
                 s.upgrades[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Upgrade" + i, 0), 0, MaxUpgrade);
@@ -46,6 +50,8 @@ namespace BunnyDash
             PlayerPrefs.SetInt(Prefix + "Outfit", outfit);
             PlayerPrefs.SetInt(Prefix + "OwnedOutfits", ownedOutfits);
             PlayerPrefs.SetInt(Prefix + "Muted", muted ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "Music", musicLevel);
+            PlayerPrefs.SetInt(Prefix + "Sfx", sfxLevel);
             for (int i = 0; i < upgrades.Length; i++) PlayerPrefs.SetInt(Prefix + "Upgrade" + i, upgrades[i]);
             PlayerPrefs.Save();
         }

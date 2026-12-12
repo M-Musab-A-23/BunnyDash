@@ -92,9 +92,8 @@ namespace BunnyDash
             music = cam.gameObject.AddComponent<AudioSource>();
             music.clip = bank.Music;
             music.loop = true;
-            music.volume = 0.32f;
             music.playOnAwake = false;
-            AudioListener.volume = save.muted ? 0f : 1f;
+            ApplyVolumes();
 
             world = new GameObject("World").transform;
             track = new TrackSpawner(world);
@@ -626,6 +625,12 @@ namespace BunnyDash
         void ShowResults()
         {
             ui.ShowGameOver(crashReason, Mathf.FloorToInt(score), Mathf.FloorToInt(distance), carrots, goldenCarrots, save.bestScore, newBest, save.carrots, demoUsed);
+        }
+
+        void ApplyVolumes()
+        {
+            music.volume = 0.45f * save.musicLevel / SaveData.VolumeSteps;
+            sfx.volume = (float)save.sfxLevel / SaveData.VolumeSteps;
         }
 
         void Play(AudioClip clip, float volume = 1f)
