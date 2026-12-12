@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace BunnyDash
 {
-    /// <summary>Basic meshes. Cube, Sphere, Capsule and Cylinder are Unity's built-ins; Cone and Gem are faceted low-poly meshes.</summary>
+    /// <summary>Basic meshes: smooth spheres, capsules and bevelled cylinders, rounded boxes, and faceted cones and gems.</summary>
     public enum Shape { Cube, Sphere, Cylinder, Capsule, Cone, Gem }
 
     /// <summary>
@@ -15,24 +15,34 @@ namespace BunnyDash
     public static class Shapes
     {
         static readonly Dictionary<Shape, Mesh> meshes = new Dictionary<Shape, Mesh>();
+        static readonly Dictionary<Vector3Int, Mesh> boxes = new Dictionary<Vector3Int, Mesh>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { meshes.Clear(); }
+        static void ResetStatics() { meshes.Clear(); boxes.Clear(); }
 
         public static Mesh Get(Shape s)
         {
             if (meshes.TryGetValue(s, out var m) && m != null) return m;
             switch (s)
             {
-                case Shape.Cube: m = Builtin(PrimitiveType.Cube); break;
-                case Shape.Sphere: m = Builtin(PrimitiveType.Sphere); break;
-                case Shape.Cylinder: m = Builtin(PrimitiveType.Cylinder); break;
-                case Shape.Capsule: m = Builtin(PrimitiveType.Capsule); break;
+                case Shape.Cube: m = MakeBox(Vector3.one, 0f); break;
+                case Shape.Sphere: m = MakeSphere(20, 14, 0f); break;
+                case Shape.Capsule: m = MakeSphere(16, 14, 0.5f); break;
+                case Shape.Cylinder: m = MakeCylinder(18); break;
                 case Shape.Cone: m = MakeCone(9); break;
                 default: m = MakeGem(8, 5); break;
             }
             meshes[s] = m;
             return m;
+        }
+
+        /// <summary>A box of the given size with soft edges (built at full size, so the bevel is never stretched).</summary>
+        static Mesh RoundedBox(Vector3 size)
+        {
+            var key = Vector3Int.RoundToInt(size * 1000f);
+            if (boxes.TryGetValue(key, out var m) && m != null) return m;
+            float radius = Mathf.Min(0.11f, Mathf.Min(size.x, Mathf.Min(size.y, size.z)) * 0.3f);
+            return boxes[key] = MakeBox(size, radius);
         }
 
         public static Transform Group(Transform parent, string name, Vector3 localPos)
@@ -52,7 +62,14 @@ namespace BunnyDash
             t.localPosition = pos;
             t.localEulerAngles = euler;
             t.localScale = scale;
-            go.AddComponent<MeshFilter>().sharedMesh = Get(shape);
+            var size = new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
+            // small and medium boxes get rounded edges; the long ground strips stay plain
+            if (shape == Shape.Cube && Mathf.Max(size.x, Mathf.Max(size.y, size.z)) <= 8f)
+            {
+                go.AddComponent<MeshFilter>().sharedMesh = RoundedBox(size);
+                t.localScale = Vector3.one;
+            }
+            else go.AddComponent<MeshFilter>().sharedMesh = Get(shape);
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = MaterialBank.Get(color, look);
             r.shadowCastingMode = shadows && look != Look.Glass ? ShadowCastingMode.On : ShadowCastingMode.Off;
@@ -62,12 +79,119 @@ namespace BunnyDash
             return t;
         }
 
-        static Mesh Builtin(PrimitiveType type)
+        static Mesh MakeBox(Vector3 size, float radius)
         {
-            var g = GameObject.CreatePrimitive(type);
-            g.SetActive(false);
-            var m = g.GetComponent<MeshFilter>().sharedMesh;
-            if (Application.isPlaying) Object.Destroy(g); else Object.DestroyImmediate(g);
+            var verts = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var tris = new List<int>();
+            Vector3 half = size * 0.5f, core = half - Vector3.one * radius;
+            float[] Steps(float h)
+            {
+                if (radius <= 0f) return new[] { -h, h };
+                return new[] { -h, -h + radius * 0.3f, -h + radius, h - radius, h - radius * 0.3f, h };
+            }
+            for (int axis = 0; axis < 3; axis++)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    int u = (axis + 1) % 3, w = (axis + 2) % 3;
+                    float[] us = Steps(half[u]), ws = Steps(half[w]);
+                    int start = verts.Count;
+                    foreach (var b in ws)
+                        foreach (var c in us)
+                        {
+                            Vector3 p = Vector3.zero;
+                            p[axis] = side * half[axis]; p[u] = c; p[w] = b;
+                            var inner = new Vector3(Mathf.Clamp(p.x, -core.x, core.x), Mathf.Clamp(p.y, -core.y, core.y), Mathf.Clamp(p.z, -core.z, core.z));
+                            Vector3 face = Vector3.zero; face[axis] = side;
+                            Vector3 n = radius > 0f ? (p - inner).normalized : face;
+                            verts.Add(radius > 0f ? inner + n * radius : p);
+                            normals.Add(n);
+                        }
+                    for (int y = 0; y < ws.Length - 1; y++)
+                        for (int x = 0; x < us.Length - 1; x++)
+                        {
+                            int i0 = start + y * us.Length + x, i1 = i0 + 1, i2 = i0 + us.Length, i3 = i2 + 1;
+                            if (side > 0) { tris.Add(i0); tris.Add(i1); tris.Add(i3); tris.Add(i0); tris.Add(i3); tris.Add(i2); }
+                            else { tris.Add(i0); tris.Add(i3); tris.Add(i1); tris.Add(i0); tris.Add(i2); tris.Add(i3); }
+                        }
+                }
+            return Build("Box", verts, normals, tris);
+        }
+
+        /// <summary>A unit sphere (diameter 1), or a capsule when the two halves are pushed apart by <paramref name="stretch"/>.</summary>
+        static Mesh MakeSphere(int lon, int lat, float stretch)
+        {
+            var verts = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var tris = new List<int>();
+            for (int j = 0; j <= lat; j++)
+            {
+                float th = j * Mathf.PI / lat;
+                for (int i = 0; i <= lon; i++)
+                {
+                    float ph = i * Mathf.PI * 2f / lon;
+                    var n = new Vector3(Mathf.Sin(th) * Mathf.Cos(ph), Mathf.Cos(th), Mathf.Sin(th) * Mathf.Sin(ph));
+                    verts.Add(n * 0.5f + Vector3.up * (j * 2 < lat ? stretch : j * 2 > lat ? -stretch : 0f));
+                    normals.Add(n);
+                }
+            }
+            Stitch(tris, lon, lat);
+            return Build(stretch > 0f ? "Capsule" : "Sphere", verts, normals, tris);
+        }
+
+        /// <summary>Radius 0.5, height 2 (like Unity's), with a small bevel on both rims.</summary>
+        static Mesh MakeCylinder(int lon)
+        {
+            // radius, height, normal radius part, normal up part
+            var profile = new[]
+            {
+                new Vector4(0f, 1f, 0f, 1f), new Vector4(0.45f, 1f, 0f, 1f), new Vector4(0.5f, 0.9f, 1f, 0f),
+                new Vector4(0.5f, -0.9f, 1f, 0f), new Vector4(0.45f, -1f, 0f, -1f), new Vector4(0f, -1f, 0f, -1f),
+            };
+            var verts = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var tris = new List<int>();
+            foreach (var p in profile)
+                for (int i = 0; i <= lon; i++)
+                {
+                    float ph = i * Mathf.PI * 2f / lon, c = Mathf.Cos(ph), s = Mathf.Sin(ph);
+                    verts.Add(new Vector3(c * p.x, p.y, s * p.x));
+                    normals.Add(new Vector3(c * p.z, p.w, s * p.z));
+                }
+            Stitch(tris, lon, profile.Length - 1);
+            return Build("Cylinder", verts, normals, tris);
+        }
+
+        /// <summary>Joins rings of lon+1 vertices, listed from the top down, into outward-facing triangles.</summary>
+        static void Stitch(List<int> tris, int lon, int rings)
+        {
+            for (int j = 0; j < rings; j++)
+                for (int i = 0; i < lon; i++)
+                {
+                    int a = j * (lon + 1) + i, b = a + 1, c = a + lon + 1, d = c + 1;
+                    tris.Add(a); tris.Add(b); tris.Add(d);
+                    tris.Add(a); tris.Add(d); tris.Add(c);
+                }
+        }
+
+        /// <summary>Creates the mesh and stores, in UV set 2, the normal averaged over all vertices sharing a position.</summary>
+        static Mesh Build(string name, List<Vector3> verts, List<Vector3> normals, List<int> tris)
+        {
+            var sum = new Dictionary<Vector3Int, Vector3>();
+            for (int i = 0; i < verts.Count; i++)
+            {
+                var k = Vector3Int.RoundToInt(verts[i] * 2000f);
+                sum.TryGetValue(k, out var n);
+                sum[k] = n + normals[i];
+            }
+            var smooth = new List<Vector3>(verts.Count);
+            foreach (var v in verts) smooth.Add(sum[Vector3Int.RoundToInt(v * 2000f)].normalized);
+            var m = new Mesh { name = "Bunny_" + name };
+            m.SetVertices(verts);
+            m.SetNormals(normals);
+            m.SetUVs(2, smooth);
+            m.SetTriangles(tris, 0);
+            m.RecalculateBounds();
             return m;
         }
 
@@ -120,12 +244,7 @@ namespace BunnyDash
                 normals[i] = normals[i + 1] = normals[i + 2] = n;
                 idx[i] = i; idx[i + 1] = i + 1; idx[i + 2] = i + 2;
             }
-            var m = new Mesh { name = "Bunny_" + name };
-            m.vertices = verts;
-            m.normals = normals;
-            m.triangles = idx;
-            m.RecalculateBounds();
-            return m;
+            return Build(name, new List<Vector3>(verts), new List<Vector3>(normals), new List<int>(idx));
         }
     }
 }
