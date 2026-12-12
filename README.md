@@ -10,3 +10,15 @@ carrot you can, and dress up your bunny with the winnings.**
 | ![Clover Meadow](docs/screenshots/meadow.jpg) | ![Maple Hollow](docs/screenshots/maple.jpg) |
 | **3. Frostfall Peaks** | **4. Glowcap Caverns** |
 | ![Frostfall Peaks](docs/screenshots/frost.jpg) | ![Glowcap Caverns](docs/screenshots/caverns.jpg) |
+
+## Download and play
+
+1. Open the **[latest release](../../releases/latest)** and download `BunnyDash-Windows.zip`.
+2. Right-click the zip, choose **Extract All**, then open the extracted folder.
+3. Double-click **`BunnyDash.exe`**. No installer needed. Keep the files next to it where they are.
+
+> **"Windows protected your PC"?** The game isn't code-signed, so SmartScreen may warn you the first time. Click
+> **More info → Run anyway**.
+
+**Requirements:** Windows 10 or 11 (64-bit) with a DirectX 11 graphics card or integrated GPU. A keyboard, a mouse or
+touch screen, or an Xbox-style gamepad.
