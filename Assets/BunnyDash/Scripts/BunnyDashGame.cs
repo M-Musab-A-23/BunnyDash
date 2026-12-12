@@ -29,7 +29,7 @@ namespace BunnyDash
         const float CountStep = 0.6f;                      // seconds per number of the resume countdown
 
         State state, shopReturn;
-        float countdown;
+        float countdown, quitArmed;
         Camera cam;
         CameraRig rig;
         Mood mood;
@@ -288,6 +288,7 @@ namespace BunnyDash
             float dt = Time.deltaTime, udt = Time.unscaledDeltaTime;
             time += dt;
             lifeTime += udt;
+            quitArmed -= udt;
             BunnyInput.Tick();
             GlobalKeys();
 
@@ -299,7 +300,11 @@ namespace BunnyDash
                     if (BunnyInput.Confirm) StartRun();
                     else if (BunnyInput.Shop) OpenShop();
 #if !UNITY_EDITOR
-                    else if (BunnyInput.Quit) QuitGame();
+                    else if (BunnyInput.Quit)
+                    {
+                        if (quitArmed > 0f) QuitGame();
+                        else { quitArmed = 2f; ui.Toast("Press Q again to quit", Color.white); }
+                    }
 #endif
                     break;
                 case State.Shop:
