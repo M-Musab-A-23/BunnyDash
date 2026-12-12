@@ -137,12 +137,12 @@ namespace BunnyDash
             hintGroup = hintText.gameObject.AddComponent<CanvasGroup>();
 
             // ------------------------------------------------------------ banner and toast (shared)
-            var banner = UIKit.Rect(root, "Banner", new Vector2(0.5f, 0.72f), C, Vector2.zero, new Vector2(1200f, 200f));
+            var banner = UIKit.Rect(root, "Banner", new Vector2(0.5f, 0.83f), C, Vector2.zero, new Vector2(1200f, 150f));
             bannerGroup = banner.gameObject.AddComponent<CanvasGroup>();
             bannerGroup.alpha = 0f;
-            bannerTitle = UIKit.Label(banner, "", 84, Color.white, TextAnchor.MiddleCenter, C, C, new Vector2(0f, 30f), new Vector2(1200f, 100f));
-            bannerSub = UIKit.Label(banner, "", 32, new Color(1f, 0.9f, 0.65f), TextAnchor.MiddleCenter, C, C, new Vector2(0f, -45f), new Vector2(1200f, 50f));
-            toastText = UIKit.Label(root, "", 44, Color.white, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.58f), C, Vector2.zero, new Vector2(1200f, 60f));
+            bannerTitle = UIKit.Label(banner, "", 62, Color.white, TextAnchor.MiddleCenter, C, C, new Vector2(0f, 24f), new Vector2(1200f, 100f));
+            bannerSub = UIKit.Label(banner, "", 28, new Color(1f, 0.9f, 0.65f), TextAnchor.MiddleCenter, C, C, new Vector2(0f, -30f), new Vector2(1200f, 50f));
+            toastText = UIKit.Label(root, "", 36, Color.white, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.71f), C, Vector2.zero, new Vector2(1200f, 60f));
             toastGroup = toastText.gameObject.AddComponent<CanvasGroup>();
             toastGroup.alpha = 0f;
             soundText = UIKit.Label(root, "Sound off (M)", 22, new Color(1f, 1f, 1f, 0.75f), TextAnchor.LowerRight, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-30f, 20f), new Vector2(300f, 30f), true, FontStyle.Normal);
@@ -356,7 +356,7 @@ namespace BunnyDash
             bannerGroup.transform.localScale = Vector3.one * (1f + Mathf.Max(0f, 0.3f - bannerT) * 0.6f);
             toastT += dt;
             toastGroup.alpha = toastT < 0.15f ? toastT / 0.15f : Mathf.Clamp01((1.6f - toastT) / 0.4f);
-            toastText.rectTransform.anchoredPosition = new Vector2(0f, toastT * 40f);
+            toastText.rectTransform.anchoredPosition = new Vector2(0f, toastT * 24f);
             hintT += dt;
             hintGroup.alpha = Mathf.Clamp01((7f - hintT) / 1f);
             if (over.activeSelf && overNew.gameObject.activeSelf)
