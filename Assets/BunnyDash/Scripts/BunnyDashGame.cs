@@ -44,7 +44,7 @@ namespace BunnyDash
         float speed, distance, score, runTime, invulnerable, crashTimer, inputLock, time;
         int carrots, goldenCarrots, section;
         string crashReason;
-        bool newBest;
+        bool newBest, runOpen;
 
         // command line: -autoplay, -shop, -capture <folder>, -captureEvery <s>, -quitAfter <s>
         string captureDir;
@@ -166,6 +166,7 @@ namespace BunnyDash
 
         void EnterMenu()
         {
+            BankRun();
             ResetWorld();
             state = State.Menu;
             rig.SetRunning(false, true);
@@ -212,6 +213,7 @@ namespace BunnyDash
         {
             if (state != State.Menu) ResetWorld();
             state = State.Playing;
+            runOpen = true;
             speed = StartSpeed;
             inputLock = 0.15f;
             newBest = false;
@@ -227,6 +229,7 @@ namespace BunnyDash
 
         void Restart()
         {
+            BankRun();
             ResetWorld();
             rig.SetRunning(true, true);
             state = State.Menu;     // so StartRun does not reset twice
@@ -562,16 +565,31 @@ namespace BunnyDash
             state = State.GameOver;
             crashTimer = 0f;
             int finalScore = Mathf.FloorToInt(score);
-            newBest = finalScore > save.bestScore;
-            if (newBest) save.bestScore = finalScore;
+            newBest = BankRun();
+            ui.ShowGameOver(crashReason, finalScore, Mathf.FloorToInt(distance), carrots, goldenCarrots, save.bestScore, newBest, save.carrots);
+            Play(bank.GameOver);
+        }
+
+        /// <summary>
+        /// Adds the current run to the save data, once. Called on a crash and also when a run is left early
+        /// (restart, main menu or closing the game), so nothing collected is lost. True for a new high score.
+        /// </summary>
+        bool BankRun()
+        {
+            if (!runOpen) return false;
+            runOpen = false;
+            int finalScore = Mathf.FloorToInt(score);
+            bool best = finalScore > save.bestScore;
+            if (best) save.bestScore = finalScore;
             save.bestDistance = Mathf.Max(save.bestDistance, Mathf.FloorToInt(distance));
             save.carrots += carrots;
             save.totalCarrots += carrots;
             save.runs++;
             save.Save();
-            ui.ShowGameOver(crashReason, finalScore, Mathf.FloorToInt(distance), carrots, goldenCarrots, save.bestScore, newBest, save.carrots);
-            Play(bank.GameOver);
+            return best;
         }
+
+        void OnApplicationQuit() { BankRun(); }
 
         void Play(AudioClip clip, float volume = 1f)
         {
