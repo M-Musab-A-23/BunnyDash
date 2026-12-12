@@ -178,8 +178,7 @@ namespace BunnyDash
         void OpenShop()
         {
             if (state != State.Menu && state != State.GameOver) return;
-            if (state == State.GameOver) { ResetWorld(); rig.SetRunning(false, true); }
-            shopReturn = State.Menu;
+            shopReturn = state;
             state = State.Shop;
             ui.ShowShop(save);
         }
@@ -187,7 +186,10 @@ namespace BunnyDash
         void CloseShop()
         {
             if (state != State.Shop) return;
-            EnterMenu();
+            if (shopReturn != State.GameOver) { EnterMenu(); return; }
+            state = State.GameOver;
+            crashTimer = 0f;
+            ShowResults();
         }
 
         void BuyUpgrade(int i)
@@ -567,9 +569,8 @@ namespace BunnyDash
             Time.timeScale = 1f;
             state = State.GameOver;
             crashTimer = 0f;
-            int finalScore = Mathf.FloorToInt(score);
             newBest = BankRun();
-            ui.ShowGameOver(crashReason, finalScore, Mathf.FloorToInt(distance), carrots, goldenCarrots, save.bestScore, newBest, save.carrots, demoUsed);
+            ShowResults();
             Play(bank.GameOver);
         }
 
@@ -594,6 +595,11 @@ namespace BunnyDash
         }
 
         void OnApplicationQuit() { BankRun(); }
+
+        void ShowResults()
+        {
+            ui.ShowGameOver(crashReason, Mathf.FloorToInt(score), Mathf.FloorToInt(distance), carrots, goldenCarrots, save.bestScore, newBest, save.carrots, demoUsed);
+        }
 
         void Play(AudioClip clip, float volume = 1f)
         {
