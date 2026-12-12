@@ -14,7 +14,7 @@ namespace BunnyDash
     [AddComponentMenu("Bunny Dash/Bunny Dash Game")]
     public sealed class BunnyDashGame : MonoBehaviour
     {
-        public const float StartSpeed = 11f, MaxSpeed = 28f, SpeedGain = 0.12f;   // m/s, m/s per second
+        public const float StartSpeed = 11f, MaxSpeed = 34f, SpeedGain = 0.12f;   // m/s, m/s per second
         public const float RebaseAt = 1000f;
         public const int CarrotPoints = 10, GoldenCarrotValue = 5, SectionBonus = 250;
 
@@ -425,7 +425,8 @@ namespace BunnyDash
                 mood.BlendTo(th, 2.5f);
                 int bonus = SectionBonus * Multiplier;
                 score += bonus;
-                ui.Banner(th.name, th.tagline + "   +" + bonus + " bonus");
+                int lap = s / Theme.All.Length + 1;
+                ui.Banner(lap > 1 ? th.name + "  -  Lap " + lap : th.name, th.tagline + "   +" + bonus + " bonus");
                 Play(bank.Milestone);
             }
 

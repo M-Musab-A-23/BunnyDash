@@ -203,7 +203,8 @@ namespace BunnyDash
         {
             float z = nextRowZ;
             float d = Dist(z);
-            float spacing = Mathf.Max(15f, speed * 1.12f) + (float)rng.NextDouble() * 4f;
+            float late = Mathf.Clamp01((d - 4000f) / 6000f);       // keeps tightening long after the first lap
+            float spacing = Mathf.Max(15f, speed * (1.12f - 0.14f * late)) + (float)rng.NextDouble() * 4f;
             nextRowZ += spacing;
 
             // section boundary: arch + breather
@@ -234,7 +235,7 @@ namespace BunnyDash
 
             var row = new ObstacleKind?[3];
             double r0 = rng.NextDouble();
-            float emptyChance = Mathf.Lerp(0.5f, 0.3f, difficulty);
+            float emptyChance = Mathf.Lerp(0.5f, 0.3f, difficulty) - 0.14f * late;
             if (r0 > emptyChance) row[newSafe] = rng.NextDouble() < theme.wLow / (theme.wLow + theme.wHigh) ? ObstacleKind.Low : ObstacleKind.High;
 
             for (int lane = 0; lane < 3; lane++)
