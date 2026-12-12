@@ -16,6 +16,7 @@ namespace BunnyDash
         public static bool Pause, Confirm, Restart, Back, Mute, Fullscreen, Demo, Quit, Shop, Settings;
 
         static bool pointerWasDown, swiped;
+        static int stickX, stickY;
         static Vector2 pointerStart;
 
         public static void Tick()
@@ -35,6 +36,8 @@ namespace BunnyDash
             Shop = Down(KeyCode.C);
             Settings = Down(KeyCode.O);
 
+            Gamepad();
+
             // swipe / tap
             Tap = false;
             bool down = PointerHeld();
@@ -52,6 +55,25 @@ namespace BunnyDash
             }
             if (!down && pointerWasDown && !swiped) Tap = true;
             pointerWasDown = down;
+        }
+
+        /// <summary>Gamepad with the usual Xbox layout: stick to move, A jump, B slide / back, Y shop, Start pause.</summary>
+        static void Gamepad()
+        {
+#if ENABLE_LEGACY_INPUT_MANAGER
+            bool a = Input.GetKeyDown(KeyCode.JoystickButton0), b = Input.GetKeyDown(KeyCode.JoystickButton1);
+            Jump |= a; Confirm |= a;
+            Slide |= b; Back |= b;
+            Shop |= Input.GetKeyDown(KeyCode.JoystickButton3);
+            Pause |= Input.GetKeyDown(KeyCode.JoystickButton7);
+            Restart |= Input.GetKeyDown(KeyCode.JoystickButton2);
+
+            // the stick counts once each time it is pushed
+            float ax = Input.GetAxisRaw("Horizontal"), ay = Input.GetAxisRaw("Vertical");
+            int x = ax > 0.55f ? 1 : ax < -0.55f ? -1 : 0, y = ay > 0.55f ? 1 : ay < -0.55f ? -1 : 0;
+            if (x != stickX) { Left |= x < 0; Right |= x > 0; stickX = x; }
+            if (y != stickY) { Jump |= y > 0; Slide |= y < 0; stickY = y; }
+#endif
         }
 
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
