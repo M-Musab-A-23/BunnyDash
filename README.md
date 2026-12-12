@@ -44,3 +44,14 @@ Pip runs forward automatically and keeps getting faster. Stay on your paws as lo
 ![An arch into the next world](docs/screenshots/arch.jpg)
 
 The first stretch is a gentle warm-up. After the first lap of all four worlds the rows get tighter.
+
+## The four worlds
+
+A new world starts every 600 m, each with its own sky, light, scenery and obstacles.
+
+| World | Jump over | Slide under | Watch out for | Go around |
+|---|---|---|---|---|
+| **Clover Meadow** | Picket fences | Garden gates | Veggie carts | Hay bale stacks |
+| **Maple Hollow** | Fallen logs | Low branches | Barrel wagons | Giant stumps |
+| **Frostfall Peaks** | Snow barriers | Icicle beams | Runaway sleds | Ice walls |
+| **Glowcap Caverns** | Crystal ridges | Hanging crystals | Mine carts | Crystal pillars |
