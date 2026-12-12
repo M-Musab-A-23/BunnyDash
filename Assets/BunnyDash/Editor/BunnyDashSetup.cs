@@ -233,6 +233,7 @@ namespace BunnyDash.EditorTools
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             PlayerSettings.defaultScreenWidth = 1920; PlayerSettings.defaultScreenHeight = 1080;
             PlayerSettings.runInBackground = false;
+            PlayerSettings.resizableWindow = true;
             PlayerSettings.visibleInBackground = false;
             // DirectX 11 only, same as Deadeye: works on low-VRAM GPUs
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64, false);
